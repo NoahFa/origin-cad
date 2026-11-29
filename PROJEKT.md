@@ -176,6 +176,14 @@ Eigener Bereich (Knopf „3D-Modus“), Datei `raum.js`, Daten in `S.raum = {bod
 ## Speichern unter (v37, 26.11.2026)
 - Datei › „Speichern unter …“ (Strg+Shift+S): Chrome/Edge mit Ordnerauswahl (`showSaveFilePicker`), die Datei wird gemerkt (`fileHandle`) und Strg+S schreibt direkt hinein; beim Öffnen/Neu wird sie vergessen. Safari/Firefox/iPad: Fenster `dSaveAs` mit Dateiname und Anleitung, wie der Browser jedes Mal nach dem Ort fragt; Strg+S lädt dort wie bisher direkt herunter.
 
+## Tablett-Funktionen im 3D-Modus (v38, 29.11.2026)
+- Quader: `rv` = Ecken-Radius (senkrechte Kanten), kombinierbar mit `rnd` (obere Kanten); `roundBoxTris` mit Rund-Rechteck-Ringen.
+- „Aus der Zeichnung fräsen“ (Objektinfo): `A.cutShapes(mode,w,L,B)` in cad.js liefert die Formen (Tasche: geschlossene Konturen vereinigt; Gravur: alle Linien mit Breite w über Clipper-Offset). Bezug = gewählte geschlossene Kontur mit den Körpermaßen, sonst `b.src2d`. Bei Quader/Formteil werden die Fräsungen als `b.cuts=[{d,g,polys}]` gespeichert und über Schichten dargestellt (`cutSections`, wie die 3D-Vorschau; runde Oberkante als feine Stufen) – schnell, Teil bleibt Quader (Stückliste/Zuschnitt). Gravur-Tiefe zählt ab dem Boden der Tasche darunter (`floorAt`). Bei Freiform-Körpern Boolesche Rechnung.
+- Hochziehen mit gewähltem Teil, das einen Bezug hat (`src2d`): neue Teile liegen an ihrer Stelle, in einer Tasche auf deren Boden.
+- Boolesche Operationen: Bruchstücke gleicher Ebene werden wieder zusammengefasst (`CSG.merge`, Gruppen bis 600 Stück); Grenzen 30 000 Dreiecke Eingabe, 40 000 Ergebnis.
+- Materialien ohne EGGER-Nummer: Eiche/Esche/Nussbaum massiv, Wiener Geflecht, Makramee-Garn (`matName` ohne „EGGER“).
+- Offen: echtes Geflecht-Muster (nur Farbe), Makramee-Wicklung (nur Zylinder), Fasen/Rundung an Taschenkanten.
+
 ## Ideen / offen
 - **Entscheidung Noah:** Außenkonturen aus dem Korpusplaner mit Tiefe = Plattenstärke (jetzt) oder Stärke + 0,5 mm?
 - iPad ohne Tastatur im 3D-Modus: Knöpfe Rot/Grün/Blau für Verschiebe-Richtung und Drehachse (bisher Pfeiltasten).

@@ -30,5 +30,19 @@ function run(A,B,mode,limit){work=0;LIMIT=limit||4e6;const a=node(),b=node();bui
  if(mode==='union'){clipTo(a,b);clipTo(b,a);invert(b);clipTo(b,a);invert(b);build(a,all(b))}
  else if(mode==='subtract'){invert(a);clipTo(a,b);clipTo(b,a);invert(b);clipTo(b,a);invert(b);build(a,all(b));invert(a)}
  else{invert(a);clipTo(b,a);invert(b);clipTo(a,b);clipTo(b,a);build(a,all(b));invert(a)}
- const out=[];for(const p of all(a))for(let i=1;i+1<p.vs.length;i++)out.push([p.vs[0],p.vs[i],p.vs[i+1]]);return out}
-return{run}})();
+ return all(a).map(p=>p.vs)}
+const fan=ps=>{const out=[];for(const vs of ps)for(let i=1;i+1<vs.length;i++)out.push([vs[0],vs[i],vs[i+1]]);return out};
+/* Nach der Rechnung: Bruchstücke (Vielecke) derselben Ebene wieder zu einer Fläche vereinigen (Clipper) und neu in Dreiecke zerlegen (earcut).
+   So bleiben ebene Flächen schlank, nur gekrümmte Flächen behalten ihre vielen Dreiecke. */
+function merge(tris){const CL=window.ClipperLib,ear=window.earcut;if(!CL||!ear)return fan(tris);const SC=1000,groups=new Map(),out=[];
+ for(const t of tris){const pl=plane(t[0],t[1],t[2]);if(!pl)continue;const k=Math.round(pl.n[0]*2e4)+','+Math.round(pl.n[1]*2e4)+','+Math.round(pl.n[2]*2e4)+','+Math.round(pl.w*200);let g=groups.get(k);if(!g)groups.set(k,g={pl,ts:[]});g.ts.push(t)}
+ for(const g of groups.values()){if(g.ts.length<3||g.ts.length>600){out.push(...fan(g.ts));continue}/* sehr große Gruppen würden zu lange dauern */const n=g.pl.n,a=Math.abs(n[0])<0.9?[1,0,0]:[0,1,0],u0=cross(n,a),ul=Math.hypot(...u0),u=mul(u0,1/ul),v=cross(n,u),o=mul(n,g.pl.w);
+  const c=new CL.Clipper();for(const t of g.ts){const path=t.map(p=>({X:Math.round(dot(sub(p,o),u)*SC),Y:Math.round(dot(sub(p,o),v)*SC)}));if(CL.Clipper.Orientation(path)===false)path.reverse();c.AddPath(path,CL.PolyType.ptSubject,true)}
+  const tree=new CL.PolyTree();c.Execute(CL.ClipType.ctUnion,tree,CL.PolyFillType.pftNonZero,CL.PolyFillType.pftNonZero);const ex=CL.JS.PolyTreeToExPolygons(tree);const res=[];
+  for(const e of ex){const rings=[e.outer,...e.holes].map(r=>CL.Clipper.CleanPolygon(r,2)).filter(r=>r.length>2&&Math.abs(CL.Clipper.Area(r))>SC*SC*1e-4);if(!rings.length)continue;const flat=[],hi=[],pts=[];let k=0;
+   for(let i=0;i<rings.length;i++){if(i)hi.push(k);for(const q of rings[i]){flat.push(q.X/SC,q.Y/SC);pts.push(add(o,add(mul(u,q.X/SC),mul(v,q.Y/SC))));k++}}
+   const idx=ear(flat,hi,2);for(let i=0;i<idx.length;i+=3){let A=pts[idx[i]],B=pts[idx[i+1]],C=pts[idx[i+2]];if(dot(cross(sub(B,A),sub(C,A)),n)<0)[B,C]=[C,B];res.push([A,B,C])}}
+  /* Sicherheitsnetz: wenn das Zusammenfassen nichts Brauchbares liefert, die Bruchstücke behalten */
+  const ft=fan(g.ts);if(res.length&&res.length<=ft.length)out.push(...res);else out.push(...ft)}
+ return out}
+return{run:(A,B,mode,limit)=>merge(run(A,B,mode,limit)),merge}})();

@@ -671,6 +671,23 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  {const dl=p.waitForEvent('download');await p.keyboard.press('Control+s');const D=await dl;ok(D.suggestedFilename()==='Mein Teil.json','Strg+S speichert danach unter demselben Namen')}
  await fresh();
 
+ console.log('Tablett: Ecken-Radius, Fräsen aus der Zeichnung (v38)');
+ {const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="560mm" height="340mm" viewBox="0 0 560 340"><rect x="0" y="0" width="560" height="340" rx="60" fill="none" stroke="#c00"/><rect x="70" y="40" width="420" height="260" rx="20" fill="none" stroke="#00c"/><rect x="90" y="60" width="200" height="200" fill="none" stroke="#00c"/><path d="M 350 150 L 450 150 M 400 120 L 400 180" fill="none" stroke="#000"/></svg>`;
+  await fresh();await p.setInputFiles('#file',{name:'Tablett.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg)});await p.waitForTimeout(400);
+  const ids=await p.evaluate(()=>{const e=__cad.S.ents,bb=x=>__cad.bbox([x]);const f=(w)=>e.find(x=>Math.abs(bb(x)[2]-bb(x)[0]-w)<1);return{o:f(560).id,s:f(420).id,g:f(200).id,l:e.filter(x=>x.t==='line'||(x.t==='pline'&&!x.closed)).map(x=>x.id)}});
+  await p.click('.mbtn[data-a="raum"]');await p.click('#rmside [data-prim="box"]');for(const[id,v]of[['rs_L','560'],['rs_B','340'],['rs_H','28'],['rs_rv','60'],['rs_rr','5']]){await p.fill('#'+id,v);await p.keyboard.press('Enter')}
+  r=await p.evaluate(()=>{const b=RAUM.state.bodies[0];return[b.rv,b.rnd&&b.rnd.r,RAUM.viewer.stats.tris>100].join()});ok(r==='60,5,true','Quader mit Ecken R60 und Kante oben R5',r);
+  const cut=async(sel2,mode,d)=>{await p.evaluate(([sel2,mode,d])=>{__cad.sel.clear();sel2.forEach(i=>__cad.sel.add(i));document.querySelector('.rmcut').open=true;document.getElementById('rc_mode').value=mode;document.getElementById('rc_d').value=d},[sel2,mode,d]);const t0=Date.now();await p.click('#rc_go');return Date.now()-t0};
+  let ms=await cut([ids.o,ids.s],'tasche',6);ms+=await cut([ids.o,ids.g],'tasche',8);ms+=await cut([ids.o,...ids.l],'gravur',1);
+  r=await p.evaluate(()=>{const b=RAUM.state.bodies[0];return{k:b.kind,cuts:b.cuts.map(c=>c.d+(c.g?'g':'')).join(),src:b.src2d.join()}});ok(r.k==='box'&&r.cuts==='6,8,7g'&&ms<5000,'Tasche 6, Aussparung 8 und Gravur 1 mm (ab Taschenboden = 7) – Teil bleibt Quader ('+ms+' ms)',JSON.stringify(r));
+  r=await p.evaluate(()=>{const b=RAUM.state.bodies[0];let V=0;for(const[t0,t1,t2]of RAUM.worldTris(b))V+=(t0[0]*(t1[1]*t2[2]-t1[2]*t2[1])-t0[1]*(t1[0]*t2[2]-t1[2]*t2[0])+t0[2]*(t1[0]*t2[1]-t1[1]*t2[0]))/6;return Math.round(V)});
+  {const plate=(560*340-(4-Math.PI)*3600)*28,pocket=(420*260-(4-Math.PI)*400)*6,geflecht=200*200*2;ok(Math.abs(r-(plate-pocket-geflecht))/plate<0.01,'Volumen des gefrästen Tabletts stimmt ungefähr',r+' soll ~'+Math.round(plate-pocket-geflecht))}
+  await p.evaluate(g=>{__cad.sel.clear();__cad.sel.add(g)},ids.g);await p.fill('#rn_X','2');await p.click('#rn_ext');r=await p.evaluate(()=>{const b=RAUM.state.bodies[1];return b?[b.o.join('/'),b.L,b.B,b.H].join(' '):''});ok(r==='90/80/20 200 200 2','Hochziehen bei gewähltem Tablett: Einlage liegt genau auf dem Boden der Aussparung',r);
+  r=await p.evaluate(()=>RAUM.list().find(x=>x.b.cuts)&&RAUM.state.bodies[0].mat!==undefined);ok(r,'Tablett steht in der Stückliste');
+  await p.evaluate(()=>{RAUM.select(RAUM.state.bodies[0].id)});await p.click('#rc_clear');r=await p.evaluate(()=>!!RAUM.state.bodies[0].cuts);ok(!r,'„Fräsungen entfernen“');
+  r=await p.evaluate(()=>window.KORPUS.MATS.some(m=>m[0]==='GEFLECHT')&&window.KORPUS.matName('EICHE'));ok(r==='Eiche massiv','Materialien Eiche massiv, Wiener Geflecht, Makramee-Garn',String(r));
+  await p.click('[data-rm="close"]');await fresh()}
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));

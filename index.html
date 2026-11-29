@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Origin CAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=37">
-<link rel="icon" href="icon.svg?v=37" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=37">
+<link rel="manifest" href="manifest.webmanifest?v=38">
+<link rel="icon" href="icon.svg?v=38" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=38">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 /* Schrift IBM Plex liegt im Projekt (SIL Open Font License, fonts/OFL.txt) – nichts wird von fremden Servern geladen */
@@ -409,6 +409,8 @@ button,input,select{font:inherit;color:inherit}
    <tr><td>O · H · Shift+Z</td><td>Ansicht drehen · schieben · alles zeigen (mittlere Maustaste dreht, mit Shift schiebt)</td></tr>
    <tr><td>Maße</td><td>Zahlen einfach lostippen, sie landen unten rechts im Feld „Maße“; Enter übernimmt. Zwei Maße mit Strichpunkt: <code>600;400</code>.</td></tr>
    <tr><td>Einfügen</td><td>Rechts: Grundkörper, Kontur aus der Zeichnung hochziehen, Schrank aus dem Korpusplaner holen, „STL-Datei einfügen …“ (3D-Modell, z. B. aus einem anderen Programm; Maße in mm, bis 20 000 Dreiecke). Eine STL-Datei lässt sich auch aufs Fenster ziehen.</td></tr>
+   <tr><td>Ecken abrunden</td><td>Quader wählen, „Ecken abrunden, Radius“ (senkrechte Kanten, z. B. Tablett R60). Lässt sich mit „Kanten oben abrunden“ kombinieren.</td></tr>
+   <tr><td>Aus der Zeichnung fräsen</td><td>Teil wählen, unter „Objektinfo“ › „Aus der Zeichnung fräsen“. Im Zeichenprogramm den Umriss des Teils (gleiche Maße) und die Formen wählen: <b>Tasche</b> fräst geschlossene Konturen aus (z. B. Servierfläche 6 mm, Geflecht-Aussparung 8 mm), <b>Gravur</b> fräst Linien als Nut (Breite wählbar, Tiefe ab der Fläche, auf der sie liegt). „Fräsungen entfernen“ macht das Teil wieder glatt. Danach eine Kontur hochziehen, während das Teil gewählt ist: Sie liegt genau an ihrer Stelle, in einer Tasche auf deren Boden (z. B. Geflecht-Einlage). Materialien: Eiche, Esche, Nussbaum massiv, Wiener Geflecht, Makramee-Garn.</td></tr>
    <tr><td>Kanten abrunden</td><td>Quader wählen, rechts unter „Objektinfo“ bei „Kanten oben abrunden“ den Radius eintragen (z. B. 20) und die Kanten anhaken (vorn, hinten, links, rechts). 0 = wieder eckig. Der Radius ist höchstens so groß wie die Höhe bzw. die halbe Breite.</td></tr>
    <tr><td>Boolesche Operationen</td><td>Körper wählen, rechts unter „Objektinfo“ <b>Vereinigen …</b>, <b>Abziehen …</b> oder <b>Schnittmenge …</b>, dann den zweiten Körper anklicken (z. B. Zylinder von einer Platte abziehen = Loch). Ergebnis ist ein Freiform-Körper; Strg+Z macht es rückgängig. Freiform-Körper kommen nicht in den Zuschnittplan.</td></tr>
    <tr><td>In Einzelteile zerlegen</td><td>Bei einem Freiform-Körper (z. B. STL-Datei) unter „Objektinfo“: getrennte Teile (Korpus, Deckel, Einlage …) werden zu eigenen Körpern. Was fest zusammenhängt, bleibt ein Teil – das trennst du mit „Abziehen …“ oder „Schnittmenge …“.</td></tr>
@@ -511,14 +513,14 @@ button,input,select{font:inherit;color:inherit}
  <div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn" id="newSave">Vorher speichern</button><button class="btn pri" id="newB">Leeren</button></div>
 </div></div>
 
-<script src="vendor/clipper.js?v=37"></script>
-<script src="font.js?v=37"></script>
-<script src="vendor/earcut.min.js?v=37"></script>
-<script src="view3d.js?v=37"></script>
-<script src="cad.js?v=37"></script>
-<script src="korpus.js?v=37"></script>
-<script src="csg.js?v=37"></script>
-<script src="raum.js?v=37"></script>
-<script src="start.js?v=37"></script>
+<script src="vendor/clipper.js?v=38"></script>
+<script src="font.js?v=38"></script>
+<script src="vendor/earcut.min.js?v=38"></script>
+<script src="view3d.js?v=38"></script>
+<script src="cad.js?v=38"></script>
+<script src="korpus.js?v=38"></script>
+<script src="csg.js?v=38"></script>
+<script src="raum.js?v=38"></script>
+<script src="start.js?v=38"></script>
 </body>
 </html>

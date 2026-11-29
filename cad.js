@@ -1123,6 +1123,14 @@ function printDrawing(){const r=buildPrintSVG();if(!r){log('Die Zeichnung ist le
  w.document.close();w.focus();setTimeout(()=>w.print(),350);log('Druckansicht geöffnet – im Druckfenster „Als PDF speichern“ wählen, wenn du eine PDF willst.','ok')}
 
 /* Geschlossene Konturen als Flächen mit Löchern (für „hochziehen“ im 3D-Modus): gewählte oder alle sichtbaren */
+/* Formen aus der Zeichnung, die in einen 3D-Körper gefräst werden: Tasche (geschlossene Konturen, ausgefüllt) oder Gravur (alle Linien als Nut mit Breite w).
+   Bezug: eine gewählte geschlossene Kontur mit genau den Maßen des Körpers (L×B) – sie selbst wird nicht gefräst. */
+function cutShapes(mode,w,L,B){const es=[...sel].map(byId).filter(e=>e&&e.t!=='dim'&&e.t!=='xline'&&vis(e));if(!es.length)return{err:'Erst im Zeichenprogramm die Formen wählen (Rahmen ziehen) – am besten mit dem Umriss des Teils als Bezug.'};
+ let ref=null;const rest=[];for(const e of es){const b=bbox([e]);if(!ref&&isClosed(e)&&b&&Math.abs((b[2]-b[0])-L)<1&&Math.abs((b[3]-b[1])-B)<1){ref=[b[0],b[1]];continue}rest.push(e)}
+ if(!rest.length)return{err:'Außer dem Umriss ist nichts gewählt – bitte auch die Formen wählen, die gefräst werden sollen.'};let polys;
+ if(mode==='gravur'){const paths=[];for(const e of rest)for(const p of pathsOf(e)){const q=p.pts.slice();if(p.closed&&q.length)q.push(q[0]);if(q.length>1)paths.push(q)}polys=clEx('ctUnion',clOffset(paths,w/2,true),[])}
+ else{const cl=rest.filter(isClosed);if(!cl.length)return{err:'Für eine Tasche braucht es geschlossene Konturen.'};polys=clEx('ctUnion',cl.map(e=>ccw(pathsOf(e)[0].pts)),[])}
+ return{ref,polys,skipped:mode==='gravur'?0:rest.filter(e=>!isClosed(e)).length}}
 function contours(){const pick=e=>e.t!=='dim'&&e.t!=='xline'&&vis(e)&&isClosed(e)&&cutOf(e).eff!=='guide';let es=[...sel].map(byId).filter(e=>e&&pick(e));const bySel=es.length>0;if(!bySel)es=S.ents.filter(pick);
  const P=es.map(e=>({e,pts:ccw(pathsOf(e)[0].pts)})),inside=(a,b)=>a!==b&&Math.abs(area(a.pts))<Math.abs(area(b.pts))&&inPoly(a.pts[0],b.pts);
  const outer=P.filter(a=>P.filter(b=>inside(a,b)).length%2===0),out=[];
@@ -1177,6 +1185,6 @@ log('Tipp: L + Enter für Linie, R für Rechteck, K für Kreis. F1 zeigt alle Be
 buildTools();updTools();updUndo();updDefs();updProps();updLayers();updPrompt();
 new ResizeObserver(()=>{const first=!W;resize();if(first)zoomAll()}).observe($('cvw'));
 if(matchMedia('(pointer:fine)').matches)inp.focus();
-window.__cad={unzip,loadMany,buildPrintSVG,kp:{get chg(){return chg},get pristine(){return pristine},ev,save:()=>saveFile(),help:t=>openHelp(t),contours,sectionsOf,commit:doCommit,undo,redo,addEnts,saveBlob,baseName,log,fmtDE,bbox,esc,cancel:()=>cancel(true),after:()=>{sel.clear();afterChange();zoomAll()},select:es=>{sel.clear();es.forEach(e=>sel.add(e.id));updProps();render()}},build3D,open3D,get curP(){return curP},setMouse:sp=>{mouse.sp=sp;mouse.in=true;computeSnap();render()},buildSVG,buildDXF,importSVG,importDXF,loadFile,exportList,fitArcs,userTpls,w2s,get S(){return S},run,onEnter,inp,adv,get REQ(){return REQ},sel,zoomAll,cutOf,camOf,act,tg,updProps,bbox,
+window.__cad={unzip,loadMany,buildPrintSVG,kp:{clEx,clOffset,cutShapes,get chg(){return chg},get pristine(){return pristine},ev,save:()=>saveFile(),help:t=>openHelp(t),contours,sectionsOf,commit:doCommit,undo,redo,addEnts,saveBlob,baseName,log,fmtDE,bbox,esc,cancel:()=>cancel(true),after:()=>{sel.clear();afterChange();zoomAll()},select:es=>{sel.clear();es.forEach(e=>sel.add(e.id));updProps();render()}},build3D,open3D,get curP(){return curP},setMouse:sp=>{mouse.sp=sp;mouse.in=true;computeSnap();render()},buildSVG,buildDXF,importSVG,importDXF,loadFile,exportList,fitArcs,userTpls,w2s,get S(){return S},run,onEnter,inp,adv,get REQ(){return REQ},sel,zoomAll,cutOf,camOf,act,tg,updProps,bbox,
  areaOf:(id,off)=>{const P=[ccw(toPaths(byId(id))[0].pts)];return(off?clOffset(P,off):P).reduce((s,q)=>s+area(q),0)}};
 }
