@@ -698,6 +698,13 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=await p.evaluate(()=>{const o=[...document.querySelectorAll('#kc_typ option')].find(x=>/Klappe/.test(x.textContent));return!!o});ok(r,'Schranktyp „Oberschrank mit Klappe“ wählbar');
  await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Eine Tür je Fach (v41)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.fill('#kc_b','1200');await p.keyboard.press('Enter');await p.fill('#kc_nm','2');await p.keyboard.press('Enter');await p.selectOption('#kc_front','f');
+ r=await p.evaluate(()=>{const c=KORPUS.state.cabs[0],k=KORPUS.state,fr=KORPUS.fronts(c,k),ps=KORPUS.parts(),mw=ps.filter(q=>q.name==='Mittelwand');return{n:fr.length,s:fr.map(f=>f.side+Math.round(f.w)).join(' '),sum:Math.round(fr.reduce((a,f)=>a+f.w,0)+4*k.fuge),plates:mw.map(w=>w.holes.filter(h=>h.d===5&&h.x===37).length).join('/')}});
+ ok(r.n===3&&/^l\d+ r\d+ r\d+$/.test(r.s)&&r.sum===1200&&/^0\/\d+$/.test(r.plates)&&r.plates!=='0/0','2 Mittelwände: 3 Türen, mittlere Tür an der Mittelwand angeschlagen',JSON.stringify(r));
+ ok((await clashes())===0,'3 Türen: keine Bohrungen treffen sich');await p.selectOption('#kr_lr','voll');ok((await clashes())===0,'3 Türen + Lochreihe durchgehend: nichts trifft sich');await p.selectOption('#kr_lr','boden');
+ await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));

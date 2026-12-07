@@ -19,7 +19,7 @@ const BT={kb:0,griff:'n',grA:128,grR:50,grO:80,plL:2800,plB:2070,kerf:4,rand:10,
    Systembolzen in Ø5-Bohrung der Seite (svB tief), 37 mm von vorn und hinten; svO = Bolzen über (+) / unter (−) der Plattenmitte */
 const SV_D=20,SV_BD=5;
 /* Geladene Planung prüfen (Datei oder Browserspeicher sind nicht vertrauenswürdig) */
-const FRONTS=['n','l','r','2','s','ml','mr','m2','k'];
+const FRONTS=['n','l','r','2','s','ml','mr','m2','k','f'];
 /* erlaubte Bereiche wie im Formular (geladene Werte werden darauf begrenzt) */
 const RNG={t:[5,60],rw:[3,25],fuge:[0,20],sh:[30,300],sr:[0,200],btD:[2,12],btT:[3,16],btA:[0,20],svT:[5,25],svX:[5,20],svO:[-10,10],svB:[5,25],plL:[500,6000],plB:[300,3000],kerf:[0,10],rand:[0,50],grA:[32,800],grR:[15,300],grO:[15,600],kb:[0,5],nt:[3,20],na:[5,100],ksD:[15,40]};
 function clean(o){if(!o||typeof o!=='object'||!Array.isArray(o.cabs))return null;const d=DEF(),k={},fin=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e5;
@@ -43,6 +43,7 @@ function sockelRuns(k){const o=[];if(!k.sockel)return o;let x=0,run=null;for(con
 function fronts(c,k){const fg=k.fuge,o=[],doors=(ty,z,h)=>{if(ty==='l'||ty==='r')o.push({typ:'t',side:ty,x:fg,z,w:c.b-2*fg,h});else if(ty==='2'){const w=(c.b-3*fg)/2;o.push({typ:'t',side:'l',x:fg,z,w,h},{typ:'t',side:'r',x:2*fg+w,z,w,h})}};
  if(c.front==='s'){const n=c.sn,h=(c.h-(n+1)*fg)/n;for(let i=0;i<n;i++)o.push({typ:'s',x:fg,z:fg+i*(h+fg),w:c.b-2*fg,h})}
  else if(c.front[0]==='m'){const hs=clampN(c.sfh||140,80,c.h-300),hd=c.h-3*fg-hs;doors(c.front[1],fg,hd);o.push({typ:'s',x:fg,z:2*fg+hd,w:c.b-2*fg,h:hs})}
+ else if(c.front==='f'){/* eine Tür je Fach: geteilt in der Mitte jeder Mittelwand; erste Tür Band links, alle anderen Band rechts */const cs=[...c.mw].sort((a,b)=>a-b).map(x=>x+k.t/2),ed=[fg,...cs.flatMap(m=>[m-fg/2,m+fg/2]),c.b-fg];for(let i=0;i<ed.length;i+=2)o.push({typ:'t',side:i===0?'l':'r',x:ed[i],z:fg,w:ed[i+1]-ed[i],h:c.h-2*fg})}
  else if(c.front==='k')o.push({typ:'k',x:fg,z:fg,w:c.b-2*fg,h:c.h-2*fg});/* Klappe nach oben (Oberschrank) */
  else doors(c.front,fg,c.h-2*fg);return o}
 /* ----- Fächer ----- */
@@ -114,11 +115,12 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
    else mk(ci,'Griff '+de(k.grA),L,10,10,[wx+5,-t-22,wz-L/2],[0,0,1],[-1,0,0],{rod:true,mat:'Griff',isFront:true,tint:[0.7,0.72,0.75]})};
   const door=f=>{const Wd=f.w,Hd=f.h,side=f.side,xR=f.x+f.w,p=mk(ci,'Tür '+(side==='l'?'links':'rechts'),Wd,Hd,t,[x0+xR,-t-2,z0+f.z],[-1,0,0],[0,0,1],{front:1,isFront:true,tint:FT});
    if(k.topf){const hx=side==='l'?Wd-21.5:21.5,sg=side==='l'?-1:1;
-    const bz=c.fb.filter(s=>{const q=compAt(c,k,s.x);return side==='l'?Math.abs(q.x0-t)<1e-6:Math.abs(q.x1-(c.b-t))<1e-6}).map(s=>s.y+t/2-f.z);
+    const dc=compAt(c,k,f.x+f.w/2),plate=side==='l'?faceL(dc.x0):faceR(dc.x1);
+    const bz=c.fb.filter(s=>{const q=compAt(c,k,s.x);return side==='l'?Math.abs(q.x0-dc.x0)<1e-6:Math.abs(q.x1-dc.x1)<1e-6}).map(s=>s.y+t/2-f.z);
     /* ausweichen nach oben oder unten, aber nie auf ein anderes Band (mind. 60 mm Abstand) */
     const y0=hingeYs(Hd),ys=[];for(let i=0;i<y0.length;i++){let y=y0[i];if(bz.some(b=>Math.abs(y-b)<45)){const oth=[...ys,...y0.slice(i+1)],ok=v=>v>=40&&v<=Hd-40&&!bz.some(o=>Math.abs(v-o)<45)&&!oth.some(o=>Math.abs(v-o)<60),cand=[];for(const b of bz)for(const s of[45,60,75,90,110])cand.push(b+s,b-s);const best=cand.filter(ok).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0];if(best!=null)y=best}ys.push(num(y))}
     for(const y of ys){hole(p,hx,y,TOPF_D,TOPF_T);hole(p,hx+sg*9.5,y+22.5,8,11);hole(p,hx+sg*9.5,y-22.5,8,11);
-     for(const dz of[-16,16])side==='l'?hole(SL,37,f.z+y+dz,LR_D,LR_T):hole(SR,c.d-37,f.z+y+dz,LR_D,LR_T)}}
+     for(const dz of[-16,16])plate(37,f.z+y+dz,LR_D,LR_T)}}
    /* Griff senkrecht an der Öffnungsseite; beim Hängeschrank unten, sonst oben */
    const gx=side==='l'?k.grR:Wd-k.grR,gy=c.zo>0?k.grO+k.grA/2:Hd-k.grO-k.grA/2;if(Hd>k.grA+2*k.grO)grip(p,false,gx,gy,x0+xR-gx,z0+f.z+gy)};
   /* Holzschubkasten auf Blum TANDEM (Vollauszug 560H): Innenbreite = lichte Weite − 42, Länge = Nennlänge − 10,
@@ -276,12 +278,12 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
  const sel=(id,lab,val,opts)=>`<div class="pr"><label for="${id}">${lab}</label><select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${val===v?'selected':''}>${l}</option>`).join('')}</select></div>`,
  note=t=>`<p class="muted kpnote">${t}</p>`,
  sec=(id,title,sub,body)=>`<details class="kpsec" data-sec="${id}" ${openSec.has(id)?'open':''}><summary><b>${title}</b><span>${sub}</span></summary><div class="kpsecb">${body}</div></details>`,
- mats=MATS.map(m=>[m[0],m[0]?m[0]+' '+m[1]:m[1]]),frontTxt={n:'offen',l:'1 Tür',r:'1 Tür',2:'2 Türen',s:c.sn+' Schubkästen',ml:'Schubkasten + Tür',mr:'Schubkasten + Tür',m2:'Schubkasten + 2 Türen',k:'Klappe (Lift 90°)'}[c.front];
+ mats=MATS.map(m=>[m[0],m[0]?m[0]+' '+m[1]:m[1]]),frontTxt={n:'offen',l:'1 Tür',r:'1 Tür',2:'2 Türen',s:c.sn+' Schubkästen',ml:'Schubkasten + Tür',mr:'Schubkasten + Tür',m2:'Schubkasten + 2 Türen',k:'Klappe (Lift 90°)',f:(c.mw.length+1)+(c.mw.length?' Türen':' Tür')}[c.front];
  $('kpform').innerHTML=`<div class="kpcabs">${k.cabs.map((q,i)=>`<button class="kptab ${i===cur?'on':''}" data-kpcab="${i}" title="Korpus ${i+1} bearbeiten">${i+1}</button>`).join('')}<button class="kptab add" id="kc_add" title="Weiteren Korpus rechts daneben anlegen">+ Korpus</button></div>
  ${sec('cab','Korpus '+(cur+1),`${de(c.b)} × ${de(c.h)} × ${de(c.d)} · ${frontTxt}`,`
   <div class="pr"><label for="kc_typ">Schranktyp</label><select id="kc_typ">${(()=>{/* gewählten Typ weiter anzeigen, solange die Maße noch dazu passen */const ti=TYPEN.findIndex(t=>Object.entries(t[1]).every(([f,v])=>c[f]===v));return`<option value="">${ti<0?'– eigene Maße –':'– wählen –'}</option>`+TYPEN.map((t,i)=>`<option value="${i}"${i===ti?' selected':''}>${t[0]}</option>`).join('')})()}</select></div>
   ${F_CAB.map(([f,l])=>inp('kc_'+f,l+' mm',c[f])).join('')}
-  ${sel('kc_front','Front',c.front,[['n','Offen (keine Front)'],['l','1 Tür, Band links'],['r','1 Tür, Band rechts'],['2','2 Türen'],['s','Schubkästen (Blum TANDEM)'],['ml','Schubkasten oben + Tür links'],['mr','Schubkasten oben + Tür rechts'],['m2','Schubkasten oben + 2 Türen'],['k','Klappe nach oben (Hettich Lift 90°)']])}
+  ${sel('kc_front','Front',c.front,[['n','Offen (keine Front)'],['l','1 Tür, Band links'],['r','1 Tür, Band rechts'],['2','2 Türen'],['s','Schubkästen (Blum TANDEM)'],['ml','Schubkasten oben + Tür links'],['mr','Schubkasten oben + Tür rechts'],['m2','Schubkasten oben + 2 Türen'],['f','Eine Tür je Fach (z. B. 3 Türen bei 2 Mittelwänden)'],['k','Klappe nach oben (Hettich Lift 90°)']])}
   ${c.front[0]==='m'?inp('kc_sfh','Höhe Schubkastenfront',c.sfh):''}${c.front==='s'?inp('kc_sn','Schubkästen',c.sn)+tandemInfo(c,k):''}
   ${inp('kc_zo','Unterkante über Boden',c.zo)}${note('0 = steht auf dem Boden bzw. Sockel. Für Hängeschränke die Höhe eintragen.')}
   <button class="btn kpdel" id="kc_del" ${k.cabs.length<2?'disabled':''}>Diesen Korpus löschen</button>`)}

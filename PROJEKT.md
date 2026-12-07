@@ -188,6 +188,9 @@ Eigener Bereich (Knopf „3D-Modus“), Datei `raum.js`, Daten in `S.raum = {bod
 - Front `k` „Klappe nach oben“ und Schranktyp „Oberschrank mit Klappe“ (400 hoch, 350 tief, 1450 über Boden). Noahs Beschlag: **Hettich Lift 90° 80–220 N vernickelt** (Art. 0 010 921): laut Hettich Befestigung in der 32er-Lochreihe, Klappe 200–500 hoch / 300–1000 breit, max. 4,6 kg – Warnung bei Abweichung (Gewicht grob mit 720 kg/m³).
 - Bohrbild nach Hettich-Katalog S. 1038 (von Noah, 07.12.2026): Seite 3 × Ø5 bei 37 mm von vorn, 23 / 87 / 119 mm unter dem Deckel; Klappe Schraubpunkte Ø4 (angezeichnet) bei A+26,5 von der Seitenkante und B+33 / B+97 von der Oberkante (A, B = Überstand über Seite/Deckel, B ≤ 16, Warnung); Gewicht mit 700 kg/m³. Klappe zusätzlich mit Topfbändern oben (Hettich-Dübel 48/6) und Montageplatten-Löchern im Deckel (37 mm, ±16) – Annahme, Hettich nennt dazu nur „Topfscharniere“.
 
+## Eine Tür je Fach (v41, 07.12.2026)
+- Front `f`: Türen je Fach, geteilt in der Mitte jeder Mittelwand (Fuge beidseits). Erste Tür Band links, alle anderen Band rechts; Montageplatten an der Fläche, an der die Tür angeschlagen ist (Seite oder Mittelwand, `faceL/faceR`), auch beim Ausweichen vor festen Böden. Annahme: mittlere Türen mit Topfbändern halber Kröpfung; Bandseite der mittleren Türen noch nicht wählbar.
+
 ## Ideen / offen
 - **Entscheidung Noah:** Außenkonturen aus dem Korpusplaner mit Tiefe = Plattenstärke (jetzt) oder Stärke + 0,5 mm?
 - iPad ohne Tastatur im 3D-Modus: Knöpfe Rot/Grün/Blau für Verschiebe-Richtung und Drehachse (bisher Pfeiltasten).
