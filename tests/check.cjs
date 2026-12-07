@@ -705,6 +705,18 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  ok((await clashes())===0,'3 Türen: keine Bohrungen treffen sich');await p.selectOption('#kr_lr','voll');ok((await clashes())===0,'3 Türen + Lochreihe durchgehend: nichts trifft sich');await p.selectOption('#kr_lr','boden');
  await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Spiegeln im 3D-Modus (v42)');
+ await fresh();await p.click('.mbtn[data-a="raum"]');
+ const vol=()=>p.evaluate(()=>RAUM.state.bodies.map(b=>{let V=0;for(const[t0,t1,t2]of RAUM.worldTris(b))V+=(t0[0]*(t1[1]*t2[2]-t1[2]*t2[1])-t0[1]*(t1[0]*t2[2]-t1[2]*t2[0])+t0[2]*(t1[0]*t2[1]-t1[1]*t2[0]))/6;return Math.round(V)}));
+ r=await p.evaluate(()=>{RAUM.addPrim('box');const b=RAUM.state.bodies[0];Object.assign(b,{L:300,B:200,H:50,o:[0,0,0],rnd:{r:10,e:'f'}});RAUM.select(b.id);RAUM.setMirCopy(true);RAUM.mirrorSel(1);const n=RAUM.state.bodies[1];return{n:RAUM.state.bodies.length,kind:n.kind,e:n.rnd.e,o:n.o.join('/')}});
+ ok(r.n===2&&r.kind==='box'&&r.e==='b'&&r.o==='0/250/0','Quader mit Rundung vorn grün gespiegelt: Kopie daneben, Rundung jetzt hinten',JSON.stringify(r));
+ r=await p.evaluate(()=>{const S=RAUM.state;S.bodies.length=0;RAUM.addPrim('cone');const c=S.bodies[0];Object.assign(c,{L:200,B:200,H:300,D2:50,o:[0,0,0]});RAUM.select(c.id);RAUM.setMirCopy(false);RAUM.mirrorSel(2);const m=S.bodies[0];const T=RAUM.worldTris(m);let zTop=0,zBot=0;for(const t of T)for(const p of t){if(p[2]>299)zTop=Math.max(zTop,Math.hypot(p[0]-100,p[1]-100));if(p[2]<1)zBot=Math.max(zBot,Math.hypot(p[0]-100,p[1]-100))}return{n:S.bodies.length,kind:m.kind,top:Math.round(zTop),bot:Math.round(zBot)}});
+ ok(r.n===1&&r.kind==='mesh'&&r.top===100&&r.bot===25,'Kegel blau gespiegelt (an Ort und Stelle): Spitze jetzt unten',JSON.stringify(r));
+ r=await vol();ok(r[0]>0,'Gespiegelter Körper zeigt nach außen (Volumen positiv)',r.join());
+ r=await p.evaluate(()=>{const S=RAUM.state;S.bodies.length=0;RAUM.addPrim('box');const b=S.bodies[0];b.kind='ext';Object.assign(b,{L:100,B:50,H:20,o:[0,0,0],poly:{outer:[[0,0],[100,0],[0,50]],holes:[]}});RAUM.select(b.id);RAUM.setMirCopy(false);RAUM.mirrorSel(0);return S.bodies[0].poly.outer.map(p=>p.join(',')).join(' ')});
+ ok(r.includes('100,0')&&r.includes('100,50')&&r.includes('0,0'),'Formteil rot gespiegelt: Dreieck zeigt zur anderen Seite',r);
+ await p.click('[data-rm="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));

@@ -191,6 +191,10 @@ Eigener Bereich (Knopf „3D-Modus“), Datei `raum.js`, Daten in `S.raum = {bod
 ## Eine Tür je Fach (v41, 07.12.2026)
 - Front `f`: Türen je Fach, geteilt in der Mitte jeder Mittelwand (Fuge beidseits). Erste Tür Band links, alle anderen Band rechts; Montageplatten an der Fläche, an der die Tür angeschlagen ist (Seite oder Mittelwand, `faceL/faceR`), auch beim Ausweichen vor festen Böden. Annahme: mittlere Türen mit Topfbändern halber Kröpfung; Bandseite der mittleren Türen noch nicht wählbar.
 
+## Spiegeln im 3D-Modus (v42, 07.12.2026)
+- Objektinfo „Spiegeln“: rote/grüne/blaue Achse durch die Körpermitte, „als Kopie daneben“ (Standard, 50 mm Abstand) oder an Ort und Stelle (`mirrorSel`, `mirrorBody`). Quader/Formteil/Freiform bleiben ihre Art (Formteil- und Fräsungs-Konturen gespiegelt, Rundungs-Kanten getauscht, Freiform-Dreiecke mit umgedrehtem Umlaufsinn); was sich nicht als einfacher Körper spiegeln lässt (Kegel oben/unten, Quader mit Rundung oder Fräsung oben/unten), wird Freiform.
+- Offen: Druck des Zuschnittplans (Noah: „kann nicht drucken“) – Ursache noch nicht geklärt; Plan: Druck ohne Pop-up-Fenster direkt aus der Seite.
+
 ## Ideen / offen
 - **Entscheidung Noah:** Außenkonturen aus dem Korpusplaner mit Tiefe = Plattenstärke (jetzt) oder Stärke + 0,5 mm?
 - iPad ohne Tastatur im 3D-Modus: Knöpfe Rot/Grün/Blau für Verschiebe-Richtung und Drehachse (bisher Pfeiltasten).

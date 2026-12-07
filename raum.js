@@ -386,6 +386,7 @@ function fillSel(){const el=$('rmsel'),b=body(selId);if(!el)return;if(!b){el.inn
   <div class="pr"><label for="rs_mat">Material</label><select id="rs_mat">${MATS.map(q=>`<option value="${q[0]}" ${(b.mat||'')===q[0]?'selected':''}>${q[0]?q[0]+' '+q[1]:q[1]}</option>`).join('')}</select></div>
   <details class="rmcut" ${cutP.open?'open':''}><summary>Aus der Zeichnung fräsen (Tasche, Gravur)</summary><p class="muted kpnote">Im Zeichenprogramm den Umriss des Teils und die Formen wählen – sie werden an derselben Stelle von oben in diesen Körper gefräst.</p><div class="pr"><label for="rc_mode">Art</label><select id="rc_mode"><option value="tasche" ${cutP.mode==='tasche'?'selected':''}>Tasche / Aussparung (Fläche ausfräsen)</option><option value="gravur" ${cutP.mode==='gravur'?'selected':''}>Gravur (Linien als Nut)</option></select></div>${inp('rc_d','Tiefe mm',cutP.d)}${inp('rc_w','Linienbreite mm (Gravur)',cutP.w)}<button class="btn" id="rc_go" style="width:100%">Jetzt fräsen</button>${b.cuts&&b.cuts.length?`<button class="btn" id="rc_clear" style="width:100%;margin-top:6px">Fräsungen entfernen (${b.cuts.length})</button>`:''}</details>
   <div class="rmrow" title="Boolesche Operationen: gewählten Körper mit einem zweiten verrechnen"><button class="btn" data-bool="union">Vereinigen …</button><button class="btn" data-bool="subtract">Abziehen …</button><button class="btn" data-bool="intersect">Schnittmenge …</button></div>
+  <div class="rmmir"><span>Spiegeln</span><button class="btn" data-mir="0" title="an der roten Achse (links ↔ rechts)"><b style="color:light-dark(#c2381f,#ff7a5c)">↔</b> rot</button><button class="btn" data-mir="1" title="an der grünen Achse (vorn ↔ hinten)"><b style="color:light-dark(#1a7f37,#3fb950)">↔</b> grün</button><button class="btn" data-mir="2" title="an der blauen Achse (oben ↔ unten)"><b style="color:light-dark(#1f5fd1,#6aa6ff)">↕</b> blau</button><label><input type="checkbox" id="rs_mircopy" ${mirCopy?'checked':''}> als Kopie daneben</label></div>
   <div class="rmrow"><button class="btn" id="rs_floor">Auf den Boden</button><button class="btn" id="rs_copy" title="Strg+D">Kopieren</button><button class="btn" id="rs_del" title="Entf">Löschen</button></div>`;
  const on=(id,fn)=>{const x=$(id);if(!x)return;x.addEventListener('keydown',e=>{if(e.key==='Enter')x.blur()});x.addEventListener('change',()=>{fn(x);refresh(true)})},nv=x=>pnum(x.value);
  on('rs_name',x=>{const t=x.value.trim();if(t)A.commit(()=>{b.name=t.slice(0,60)})});
@@ -400,8 +401,28 @@ function fillSel(){const el=$('rmsel'),b=body(selId);if(!el)return;if(!b){el.inn
  /* Kanten abrunden */const edges=()=>[...$('rmside').querySelectorAll('[data-edge]')].filter(x=>x.checked).map(x=>x.dataset.edge).join('');
  on('rs_rr',x=>{const v=nv(x);if(v==null||v<0){status(`„${x.value}“ ist kein Radius.`);return}const e=edges();if(v>0&&!e){status('Erst mindestens eine Kante anhaken.');return}A.commit(()=>{if(v>0)b.rnd={r:num(Math.min(v,1e4)),e};else delete b.rnd});if(v>0&&rndR(b)<v-1e-6)status(`Radius auf ${de(rndR(b))} begrenzt (Höhe bzw. halbe Breite).`)});
  $('rmside').querySelectorAll('[data-edge]').forEach(c=>c.onchange=()=>{if(!b.rnd)return;const e=edges();A.commit(()=>{if(e)b.rnd={...b.rnd,e};else delete b.rnd});refresh(true)});
+ $('rmside').querySelectorAll('[data-mir]').forEach(bt=>bt.onclick=()=>mirrorSel(+bt.dataset.mir));{const mc=$('rs_mircopy');if(mc)mc.onchange=()=>{mirCopy=mc.checked}}
  $('rmside').querySelectorAll('[data-bool]').forEach(bt=>bt.onclick=()=>startBool(bt.dataset.bool));
  $('rs_floor').onclick=()=>{A.commit(()=>moveBy(b,[0,0,-box(b)[2]]));refresh(true)};$('rs_copy').onclick=copySel;$('rs_del').onclick=removeSel}
+/* Spiegeln an der roten (0), grünen (1) oder blauen (2) Achse durch die Mitte des Körpers – als Kopie daneben oder an Ort und Stelle.
+   Einfache Körper bleiben bearbeitbar (Maße, Rundungen, Fräsungen werden mitgespiegelt), sonst wird ein Freiform-Körper daraus. */
+let mirCopy=true;
+function mirrorBody(b,ax){const k=Math.abs(b.u[ax])>0.5?'L':Math.abs(b.v[ax])>0.5?'B':'H',fx=k==='L',fy=k==='B';
+ const mp=p=>[fx?b.L-p[0]:p[0],fy?b.B-p[1]:p[1]],mpoly=pg=>({outer:pg.outer.map(mp).reverse(),holes:pg.holes.map(h=>h.map(mp).reverse())});
+ if(b.kind==='mesh'){const m=b.mesh,j=k==='L'?0:k==='B'?1:2,S0=[m.L0,m.B0,m.H0][j],v=m.v.slice();for(let i=j;i<v.length;i+=3)v[i]=num(S0-v[i]);/* Umlaufsinn umdrehen, sonst zeigen die Flächen nach innen */for(let t=0;t<v.length;t+=9)for(let q=0;q<3;q++){const a=v[t+3+q];v[t+3+q]=v[t+6+q];v[t+6+q]=a}b.mesh={...m,v};return b}
+ if(k==='H'){if((b.kind==='cone'&&(b.D2||0)!==b.L)||(b.cuts&&b.cuts.length)||(b.kind==='box'&&b.rnd))return null;return b}/* oben/unten gleich */
+ if(b.kind==='ext'){b.poly=mpoly(b.poly)}
+ if(b.cuts)b.cuts=b.cuts.map(c=>({...c,polys:c.polys.map(mpoly)}));
+ if(b.rnd)b.rnd={...b.rnd,e:[...b.rnd.e].map(c=>fx?{l:'r',r:'l'}[c]||c:{f:'b',b:'f'}[c]||c).join('')};
+ if(b.src2d)delete b.src2d;return b}
+function mirrorSel(ax){const b=body(selId);if(!b)return;if(mirCopy&&roundFull(b.kind)){msg('Höchstens 500 runde Körper (Kugel, Zylinder, Kegel, Torus).');return}let n;
+ A.commit(()=>{const src=JSON.parse(JSON.stringify(b));let res=mirrorBody(src,ax);const m=box(b),c=(m[ax]+m[ax+3])/2;
+  if(!res){/* nicht als einfacher Körper darstellbar: als Freiform gespiegelt */const tris=worldTris(b).map(t=>t.map(p=>{const q=[...p];q[ax]=2*c-q[ax];return q})).map(t=>[t[0],t[2],t[1]]);
+   if(!mirCopy){const r=R();r.bodies=r.bodies.filter(x=>x!==b)}n=meshFromWorld(tris,{name:b.name,mat:b.mat||''})}
+  else if(mirCopy){res.id=undefined;n=newBody(res);n.id=R().nid-1}
+  else{for(const key of Object.keys(b))delete b[key];Object.assign(b,res);n=b}
+  if(mirCopy){const d=[0,0,0];d[ax]=m[ax+3]-m[ax]+50;moveBy(n,d)}selId=n.id});
+ refresh();ensureVisible(n);status(`${mirCopy?'Gespiegelte Kopie daneben gelegt':'Gespiegelt'} (${['rote','grüne','blaue'][ax]} Achse). Rückgängig mit Strg+Z.`)}
 function copySel(){const b=body(selId);if(!b)return;if(roundFull(b.kind)){msg('Höchstens 500 runde Körper (Kugel, Zylinder, Kegel, Torus).');return}let n;A.commit(()=>{n=newBody(JSON.parse(JSON.stringify({...b,id:undefined})));n.id=R().nid-1;const m2=box(b);moveBy(n,[m2[3]-m2[0]+50,0,0]);selId=n.id});refresh();ensureVisible(n)}
 function removeSel(){const b=body(selId);if(!b)return;cancelOp();A.commit(()=>{const r=R();r.bodies=r.bodies.filter(x=>x!==b)});selId=null;refresh()}
 function refresh(light){const r=R();if(selId!=null&&!body(selId))selId=null;if(light){document.querySelectorAll('#rmside [data-rmid]').forEach(bt=>bt.classList.toggle('on',+bt.dataset.rmid===selId));fillSel()}else side();show();
@@ -452,6 +473,6 @@ function key(e){const t=e.target,inField=t&&t.closest&&t.closest('#rm,#dRml')&&(
  const b=body(selId);if(!b)return;
  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSel();return}
  const st=e.shiftKey?10:1,mv={ArrowLeft:[-st,0,0],ArrowRight:[st,0,0],ArrowUp:[0,st,0],ArrowDown:[0,-st,0],PageUp:[0,0,st],PageDown:[0,0,-st]}[e.key];if(mv&&tool==='sel'){e.preventDefault();A.commit(()=>moveBy(b,mv));refresh(true)}}
-return{cutFromDrawing,splitSel,startBool,doBool,worldTris,addSTL,clean,addPrim,setTool,resize,vcbEnter,get tool(){return tool},get op(){return op},get tapeRes(){return tapeRes},pickPoint,open,close,isOpen,key,refresh,list,nest,box,get state(){return R()},get sel(){return selId},select:id=>{selId=id;refresh(true)},addBox,addFromDrawing,addFromKorpus,rotate:(id,ax)=>{A.commit(()=>rotate(body(id),ax));refresh(true)},get viewer(){return V},hooks}})();
+return{mirrorSel,setMirCopy:v=>{mirCopy=!!v},cutFromDrawing,splitSel,startBool,doBool,worldTris,addSTL,clean,addPrim,setTool,resize,vcbEnter,get tool(){return tool},get op(){return op},get tapeRes(){return tapeRes},pickPoint,open,close,isOpen,key,refresh,list,nest,box,get state(){return R()},get sel(){return selId},select:id=>{selId=id;refresh(true)},addBox,addFromDrawing,addFromKorpus,rotate:(id,ax)=>{A.commit(()=>rotate(body(id),ax));refresh(true)},get viewer(){return V},hooks}})();
 /* wiederhergestelltes 3D-Modell aus dem Browserspeicher prüfen */
 {const s=window.__cad.S;if(s.raum)s.raum=window.RAUM.clean(s.raum)||undefined}
