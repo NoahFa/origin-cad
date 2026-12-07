@@ -131,14 +131,21 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
     const hk=mk(ci,'Schubkasten Hinterstück',bw-2*SK,hS-13-k.rw,SK,[bx+SK,bl,bz+13+k.rw],[1,0,0],[0,0,1],{box:true});hole(hk,7,7,6,10,true);hole(hk,hk.W-7,7,6,10,true);
     mk(ci,'Schubkasten Boden',bw-2*SK+2*GR-1,bl-SK+GR-0.5,k.rw,[bx+SK-GR+0.5,SK-GR+0.5,bz+13],[1,0,0],[0,1,0],{box:true,mat:'Rückwand'})};
   const FR=fronts(c,k),zMin=Math.min(...FR.map(f=>f.z)),zMax=Math.max(...FR.map(f=>f.z+f.h));
-  /* Klappe nach oben (Oberschrank) mit Klappenbeschlag Hettich Lift 90° (80–220 N, Art. 0 010 921): Befestigung in der 32er-Lochreihe der Seiten,
-     Klappe 200–500 hoch, 300–1000 breit, höchstens 4,6 kg (laut Hettich). Topfbänder an der Oberkante (Topfmitte 21,5 vom Rand, Hettich-Dübel 48/6),
-     Montageplatten unten im Deckel 37 mm hinter der Vorderkante. Lage des Beschlags an den Seiten nur angezeichnet – genaue Maße nach Hettich-Montageanleitung (Annahme). */
+  /* Klappe nach oben (Oberschrank) mit Klappenbeschlag Hettich Lift 90° (80–220 N, Best.-Nr. 0 010 921), Maße aus dem Hettich-Katalog (S. 1038):
+     Seite: Lochreihe 37 mm von vorn, Löcher 23 / 87 / 119 mm unter dem Deckel (Schrauben Ø4 oder Systemschraube Ø6,3 → Ø5 gebohrt);
+     Klappe: Schrauben Ø4 bei A+26,5 von der Seitenkante und B+33 / B+97 von der Oberkante (A = Überstand über die Seite, B = über den Deckel, B ≤ 16);
+     Klappe 200–500 hoch, 300–1000 breit, max. 4,6 kg (Spanplatte 19 mm, 700 kg/m³). Topfbänder oben, Montageplatten im Deckel. */
   const flap=f=>{const Wd=f.w,Hd=f.h,xR=f.x+f.w,p=mk(ci,'Klappe (nach oben, Hettich Lift 90°)',Wd,Hd,t,[x0+xR,-t-2,z0+f.z],[-1,0,0],[0,0,1],{front:1,isFront:true,tint:FT});
-   {const kg=Wd*Hd*t*1e-9*720;/* Spanplatte/Massivholz ca. 720 kg/m³ */if(Hd<200||Hd>500||Wd<300||Wd>1000)out.warn.push(`Korpus ${ci+1}: Klappe ${de(Wd)} × ${de(Hd)} mm – der Hettich Lift 90° ist für 300–1000 breit und 200–500 hoch.`);else if(kg>4.6)out.warn.push(`Korpus ${ci+1}: Klappe wiegt etwa ${de(Math.round(kg*10)/10)} kg – mehr als 4,6 kg für den Lift 90° (80–220 N).`)}
+   const Ao=t-f.x,Bo=(c.h-t)-(f.z+f.h)<0?(f.z+f.h)-(c.h-t):0,kg=Wd*Hd*t*1e-9*700;
+   if(Hd<200||Hd>500||Wd<300||Wd>1000)out.warn.push(`Korpus ${ci+1}: Klappe ${de(Wd)} × ${de(Hd)} mm – der Hettich Lift 90° ist für 300–1000 breit und 200–500 hoch.`);
+   else if(kg>4.6)out.warn.push(`Korpus ${ci+1}: Klappe wiegt etwa ${de(Math.round(kg*10)/10)} kg – mehr als 4,6 kg für den Lift 90° (80–220 N).`);
+   if(Bo>16)out.warn.push(`Korpus ${ci+1}: Die Klappe steht ${de(Bo)} mm über den Deckel – beim Lift 90° höchstens 16 mm.`);
+   /* Beschlag an beiden Seiten innen: 3 Löcher Ø5 in der 37er-Reihe */
+   for(const[P,r]of[[SL,0],[SR,1]])for(const dz of[23,87,119])hole(P,r?c.d-37:37,c.h-t-dz,LR_D,LR_T);
+   /* Klappe innen: Schraublöcher Ø4 für den Beschlag (nur angezeichnet – Schrauben ohne Vorbohren) */
+   for(const x of[Ao+26.5,Wd-(Ao+26.5)])for(const y of[Bo+33,Bo+97])hole(p,x,Hd-y,4,0,false,1);
    if(k.topf){const xs=hingeYs(Wd);for(const x of xs){const y=Hd-21.5;hole(p,x,y,TOPF_D,TOPF_T);hole(p,x+24,y+6,8,11);hole(p,x-24,y+6,8,11);
-      const cx=xR-x-t;/* Lage im Deckel (Deckel beginnt bei x = Stärke) */for(const s of[-16,16])hole(DE,cx+s,c.d-37,LR_D,LR_T)}
-    for(const[P,dx]of[[SL,0],[SR,1]])for(const[d,z]of[[37,c.h-t-60],[69,c.h-t-60],[37,c.h-t-124]])hole(P,dx?c.d-d:d,z,LR_D,0,false,1)}
+      const cx=xR-x-t;/* Lage im Deckel (Deckel beginnt bei x = Stärke) */for(const s of[-16,16])hole(DE,cx+s,c.d-37,LR_D,LR_T)}}
    if(Hd>40)grip(p,true,Wd/2,Math.min(k.grO,Hd/2),x0+f.x+Wd/2,z0+f.z+Math.min(k.grO,Hd/2));
    out.flaps=(out.flaps||0)+1};
   for(const f of FR){if(f.typ==='k'){flap(f);continue}if(f.typ==='t')door(f);else drawer(f,f.z<=zMin+1e-6?t:f.z-fg/2,f.z+f.h>=zMax-1e-6?c.h-t:f.z+f.h+fg/2)}
