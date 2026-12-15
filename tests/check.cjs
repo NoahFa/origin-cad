@@ -221,7 +221,7 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
 
  console.log('Korpusplaner');
  await fresh();await p.click('.mbtn[data-a="korpus"]');await p.waitForTimeout(250);
- r=await p.evaluate(()=>[...document.querySelectorAll('#kpform details')].map(d=>d.dataset.sec+(d.open?'+':'-')).join(' '));ok(r==='cab+ in+ mat- verb- besch- sock-','Planer: Korpus und Innenaufteilung offen, Technik-Abschnitte eingeklappt',r);
+ r=await p.evaluate(()=>[...document.querySelectorAll('#kpform details')].map(d=>d.dataset.sec+(d.open?'+':'-')).join(' '));ok(r==='cab+ in+ mat- verb- besch- sock- ap-','Planer: Korpus und Innenaufteilung offen, Technik-Abschnitte eingeklappt',r);
  await p.click('#kpform details[data-sec="sock"] summary');ok(await p.isVisible('#kr_sockel'),'Abschnitt „Sockel“ klappt auf');await p.evaluate(()=>KORPUS.openAll());
  r=await p.evaluate(()=>KORPUS.list().map(x=>({n:x.n,name:x.p.name,W:x.p.W,H:x.p.H,T:x.p.T,holes:x.p.holes.length,gr:x.p.grooves.length})));
  const part=n=>r.find(x=>x.name===n);
@@ -760,6 +760,18 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=await p.evaluate(()=>{const ps=KORPUS.parts();return{g:ps.filter(q=>/^Griff/.test(q.name)).length,h:[...ps.hw].map(([n,o])=>n+'='+o.n).join('|'),bad:ps.filter(q=>q.isFront).some(q=>q.holes.some(h=>h.d===5))}});
  ok(r.g===0&&!r.bad&&/TIP-ON für Türen.*=2/.test(r.h)&&/ohne Federung=4/.test(r.h)&&/TANDEM 560H TIP-ON/.test(r.h)&&/Synchronisation=3/.test(r.h),'Push-to-open: keine Griffe/Griff-Löcher, TIP-ON je Tür, Bänder ohne Feder, TANDEM TIP-ON + Synchronisation',JSON.stringify(r));
  r=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(KORPUS.state));return KORPUS.clean(s).griff});ok(r==='p','Push-to-open bleibt beim Speichern/Laden');
+ await p.click('[data-kp="close"]');await fresh();
+
+ console.log('Arbeitsplatte und Sockel-Ausklinkung (v48)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.evaluate(()=>{const k=KORPUS.state;k.sockel=true;k.cabs[0].b=600;k.cabs.push(JSON.parse(JSON.stringify(k.cabs[0])),Object.assign(JSON.parse(JSON.stringify(k.cabs[0])),{h:2000}));KORPUS.refresh();KORPUS.openAll()});
+ await p.check('#kr_ap');await p.evaluate(()=>KORPUS.select(1));await p.selectOption('#kc_aus','s');
+ r=await p.evaluate(()=>{const ps=KORPUS.parts(),a=ps.filter(q=>q.name==='Arbeitsplatte');return{n:a.length,W:a[0].W,D:a[0].D||a[0].H,T:a[0].T,z:a[0].o[2],outs:JSON.stringify(a[0].outs),ents:KORPUS.partEnts(a[0],1).filter(e=>e.ct==='inside').length,nest:KORPUS.nest().groups.some(g=>/Arbeitsplatte/.test(g.kind)),warn:(ps.warn||[]).join()}});
+ ok(r.n===1&&r.W===1200&&r.T===38&&r.z===100+720+38&&r.D===601&&r.ents===1&&!r.nest&&r.outs==='[{"x":620,"y":60.5,"w":560,"h":480,"name":"Spüle"}]','Arbeitsplatte 1200 × 601 × 38 (20 vor den Fronten) über zwei Unterschränken (nicht über dem Hochschrank), Spülen-Ausschnitt mittig über Korpus 2, nicht im Zuschnittplan',JSON.stringify(r));
+ r=await p.evaluate(()=>{const a=KORPUS.parts().find(q=>q.name==='Arbeitsplatte'),o=a.outs[0];return[o.y,a.H-o.y-o.h].map(v=>Math.round(v)).join('/')});ok(r==='61/61','Ausschnitt mittig in der Tiefe',r);
+ await p.fill('#kc_saw','200');await p.press('#kc_saw','Enter');
+ r=await p.evaluate(()=>{const s=KORPUS.parts().find(q=>q.name==='Sockelblende vorn');return JSON.stringify(s.poly)});ok(r==='[[0,0],[800,0],[800,60],[1000,60],[1000,0],[1800,0],[1800,100],[0,100]]','Ausklinkung 200 × 60 unten in der Sockelblende unter Korpus 2',r);
+ r=await p.evaluate(()=>{const c=KORPUS.clean(JSON.parse(JSON.stringify(KORPUS.state)));return[c.ap,c.cabs[1].aus&&c.cabs[1].aus.typ,c.cabs[1].sa&&c.cabs[1].sa.w].join()});ok(r==='true,s,200','Arbeitsplatte, Ausschnitt und Ausklinkung bleiben beim Speichern',r);
+ r=await p.evaluate(()=>KORPUS.model3().parts.length>0);ok(r,'3D mit Arbeitsplatte');
  await p.click('[data-kp="close"]');await fresh();
 
  console.log('Sicherheit');

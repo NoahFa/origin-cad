@@ -14,21 +14,21 @@ const MATS=[['','Holz neutral (ohne Dekor)',[0.86,0.72,0.52]],['W1000','Premiumw
  ['H1145','Bardolino Eiche natur',[0.80,0.68,0.52]],['H3303','Hamilton Eiche natur',[0.76,0.60,0.42]],['H1180','Halifax Eiche natur',[0.71,0.55,0.37]],['H3331','Nebraska Eiche natur',[0.69,0.51,0.33]],['H1344','Sherman Eiche cognacbraun',[0.55,0.36,0.22]],['H3700','Nussbaum Pacific natur',[0.45,0.30,0.20]],
  ['EICHE','Eiche massiv',[0.80,0.63,0.43]],['ESCHE','Esche massiv',[0.90,0.80,0.64]],['NUSS','Nussbaum massiv',[0.43,0.29,0.19]],['GEFLECHT','Wiener Geflecht (Rattan)',[0.93,0.82,0.58]],['MAKRAMEE','Makramee-Garn',[0.96,0.93,0.85]]];
 const mat=id=>MATS.find(m=>m[0]===id)||MATS[0],matName=id=>id?(/\d/.test(id)?`EGGER ${id} ${mat(id)[1]}`:mat(id)[1]):'–',css=(c,f=1)=>`rgb(${c.map(v=>Math.round(Math.min(1,v*f)*255)).join(',')})`;
-const BT={kb:0,griff:'n',grA:128,grR:50,grO:80,plL:2800,plB:2070,kerf:4,rand:10,matK:'',matF:'',matR:'',ksD:25,btD:4,btT:10,btA:2,sv:true,svT:14,svX:9.5,svO:0,svB:13};
+const BT={kb:0,griff:'n',grA:128,grR:50,grO:80,plL:2800,plB:2070,kerf:4,rand:10,matK:'',matF:'',matR:'',ksD:25,btD:4,btT:10,btA:2,sv:true,svT:14,svX:9.5,svO:0,svB:13,ap:false,apT:38,apU:20};
 /* Würth Systemverbinder SV 20 E: Gehäuse Ø20 in der Fläche des waagrechten Teils (svT tief, Mitte svX von der Stirnkante),
    Systembolzen in Ø5-Bohrung der Seite (svB tief), 37 mm von vorn und hinten; svO = Bolzen über (+) / unter (−) der Plattenmitte */
 const SV_D=20,SV_BD=5;
 /* Geladene Planung prüfen (Datei oder Browserspeicher sind nicht vertrauenswürdig) */
 const FRONTS=['n','l','r','2','s','ml','mr','m2','k','f'];
 /* erlaubte Bereiche wie im Formular (geladene Werte werden darauf begrenzt) */
-const RNG={t:[5,60],rw:[3,25],fuge:[0,20],sh:[30,300],sr:[0,200],btD:[2,12],btT:[3,16],btA:[0,20],svT:[5,25],svX:[5,20],svO:[-10,10],svB:[5,25],plL:[500,6000],plB:[300,3000],kerf:[0,10],rand:[0,50],grA:[32,800],grR:[15,300],grO:[15,600],kb:[0,5],nt:[3,20],na:[5,100],ksD:[15,40]};
+const RNG={t:[5,60],rw:[3,25],fuge:[0,20],sh:[30,300],sr:[0,200],btD:[2,12],btT:[3,16],btA:[0,20],svT:[5,25],svX:[5,20],svO:[-10,10],svB:[5,25],plL:[500,6000],plB:[300,3000],kerf:[0,10],rand:[0,50],grA:[32,800],grR:[15,300],grO:[15,600],kb:[0,5],nt:[3,20],na:[5,100],ksD:[15,40],apT:[10,80],apU:[0,100]};
 function clean(o){if(!o||typeof o!=='object'||!Array.isArray(o.cabs))return null;const d=DEF(),k={},fin=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e5;
  for(const f of Object.keys(d)){if(f==='cabs')continue;const dv=d[f],v=o[f];if(typeof dv==='number')k[f]=fin(v)?v:dv;else if(typeof dv==='boolean')k[f]=typeof v==='boolean'?v:dv;else k[f]=dv}
  for(const f in RNG)k[f]=clampN(k[f],RNG[f][0],RNG[f][1]);
  k.lr=['boden','voll','aus'].includes(o.lr)?o.lr:d.lr;k.griff=['n','b','p'].includes(o.griff)?o.griff:d.griff;for(const f of['matK','matF','matR'])k[f]=MATS.some(m=>m[0]===o[f])?o[f]:'';
  const pts=a=>(Array.isArray(a)?a:[]).slice(0,60).filter(q=>q&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y}));
  k.cabs=o.cabs.slice(0,50).map(c=>{const n=newCab();if(!c||typeof c!=='object')return n;for(const f of['b','h','d','zo','sfh','sn','nm','nf','ne'])if(fin(c[f]))n[f]=c[f];n.front=FRONTS.includes(c.front)?c.front:'2';n.nm=clampN(Math.round(n.nm),0,6);n.nf=clampN(Math.round(n.nf),0,12);n.ne=clampN(Math.round(n.ne),0,12);
-  if(fin(c.ox))n.ox=clampN(c.ox,0,20000);if(typeof c.fs==='string'&&/^[lr]{1,7}$/.test(c.fs))n.fs=c.fs;n.mw=(Array.isArray(c.mw)?c.mw:[]).slice(0,20).filter(fin);n.fb=pts(c.fb);n.eb=pts(c.eb);n.ks=pts(c.ks);return n});if(!k.cabs.length)k.cabs=[newCab()];tidy(k);return k}
+  if(fin(c.ox))n.ox=clampN(c.ox,0,20000);if(c.aus&&typeof c.aus==='object'&&['s','k'].includes(c.aus.typ)&&fin(c.aus.w)&&fin(c.aus.d))n.aus={typ:c.aus.typ,w:clampN(c.aus.w,50,2000),d:clampN(c.aus.d,50,1000)};if(c.sa&&typeof c.sa==='object'&&fin(c.sa.w)&&fin(c.sa.h)&&c.sa.w>0&&c.sa.h>0)n.sa={w:clampN(c.sa.w,10,3000),h:clampN(c.sa.h,5,300)};if(typeof c.fs==='string'&&/^[lr]{1,7}$/.test(c.fs))n.fs=c.fs;n.mw=(Array.isArray(c.mw)?c.mw:[]).slice(0,20).filter(fin);n.fb=pts(c.fb);n.eb=pts(c.eb);n.ks=pts(c.ks);return n});if(!k.cabs.length)k.cabs=[newCab()];tidy(k);return k}
 const K=()=>{const s=S();if(!s.korpus)s.korpus=DEF();for(const f in BT)if(s.korpus[f]==null)s.korpus[f]=BT[f];for(const c of s.korpus.cabs){if(!c.ks)c.ks=[];if(c.zo==null)c.zo=0;if(c.sfh==null)c.sfh=140}return s.korpus};
 const num=v=>Math.round(v*100)/100,de=v=>String(num(v)).replace('.',',');
 /* Zahl aus einem Feld – wie in der Befehlszeile darf gerechnet werden (720-2*19) */
@@ -167,10 +167,18 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
  /* Korpusse, die sich überschneiden */
  for(let i=0;i<k.cabs.length;i++)for(let j=i+1;j<k.cabs.length;j++){const a=k.cabs[i],b=k.cabs[j],xa=cabX(k,i),xb=cabX(k,j),za=cz(k,a),zb=cz(k,b);if(xa<xb+b.b-0.5&&xb<xa+a.b-0.5&&za<zb+b.h-0.5&&zb<za+a.h-0.5)out.warn.push(`Korpus ${i+1} und ${j+1} überschneiden sich – Höhe über Boden oder Abstand von links ändern.`)}
  for(const r of sockelRuns(k)){const W=r.xb-r.xa,yb=r.dm-50,len=yb-t-(k.sr+t),G={tint:[0.8,0.8,0.8]};
-  mk(-1,'Sockelblende vorn',W,k.sh,t,[r.xa,k.sr+t,0],[1,0,0],[0,0,1],{...G});mk(-1,'Sockelblende hinten',W,k.sh,t,[r.xa,yb,0],[1,0,0],[0,0,1],{...G});
+  /* Ausklinkung unten in der Sockelblende (z. B. für Rohre), mittig unter dem Korpus */
+  const notch=[];k.cabs.forEach((c,i)=>{if(!c.sa||c.ox!=null||c.zo>0)return;const X=cabX(k,i);if(X<r.xa-1e-6||X+c.b>r.xb+1e-6)return;const w=Math.min(c.sa.w,c.b),h=Math.min(c.sa.h,k.sh-10),a=X+c.b/2-w/2-r.xa;notch.push([num(Math.max(0,a)),num(Math.min(W,a+w)),num(h)])});notch.sort((a,b)=>a[0]-b[0]);
+  const poly=notch.length?(()=>{const pts=[[0,0]];for(const[a,b,h]of notch){pts.push([a,0],[a,h],[b,h],[b,0])}pts.push([W,0],[W,k.sh],[0,k.sh]);return pts.filter((q,i,l)=>!i||q[0]!==l[i-1][0]||q[1]!==l[i-1][1])})():null;
+  mk(-1,'Sockelblende vorn',W,k.sh,t,[r.xa,k.sr+t,0],[1,0,0],[0,0,1],{...G,...(poly?{poly}:{})});mk(-1,'Sockelblende hinten',W,k.sh,t,[r.xa,yb,0],[1,0,0],[0,0,1],{...G});
   const xq=[r.xa,...r.n.map((x,i)=>i===r.n.length-1?x-t:x-t/2)];if(len>20)for(const q of xq)mk(-1,'Sockel Querstück',len,k.sh,t,[q,k.sr+t,0],[0,1,0],[0,0,1],{...G})}
  /* Dübel und Verbinder aus den fertigen Bohrungen zählen (Flächenloch = ein Dübel bzw. ein Verbinder) */
  {let nd=0,ns=0;for(const p of out)for(const h of p.holes){if(h.mark||h.pin)continue;if(h.d===DUB_D&&h.depth===DUB_T)nd++;else if(h.d===SV_D)ns++}hw('Holzdübel Ø8 × 35',nd,'geriffelt');hw('Systemverbinder (Gehäuse Ø20)',ns,'mit Bolzen')}
+ /* Arbeitsplatte über den stehenden Korpussen bis 1000 mm Höhe (nicht über Hochschränken), mit Ausschnitten für Spüle und Kochfeld */
+ if(k.ap){let run=null;const runs=[];k.cabs.forEach((c,i)=>{const X=cabX(k,i),top=cz(k,c)+c.h,ok=!(c.zo>0)&&top<=1000;if(!ok){run=null;return}if(run&&Math.abs(run.xb-X)<1e-6&&Math.abs(run.top-top)<1e-6){run.xb=X+c.b;run.dm=Math.max(run.dm,c.d);run.cs.push(i)}else{run={xa:X,xb:X+c.b,top,dm:c.d,cs:[i]};runs.push(run)}});
+  for(const r of runs){const yF=-(t+2)-k.apU,D=num(r.dm+(k.nut?0:k.rw)-yF),W=num(r.xb-r.xa),outs=[];
+   for(const i of r.cs){const c=k.cabs[i];if(!c.aus)continue;const w=c.aus.w,d=c.aus.d,x=num(cabX(k,i)+c.b/2-w/2-r.xa),y=num(Math.max(50,(D-d)/2));if(w>c.b-2*t)out.warn.push(`Korpus ${i+1}: Ausschnitt ${de(w)} mm ist breiter als der Korpus innen (${de(c.b-2*t)} mm).`);if(y+d>D-40)out.warn.push(`Korpus ${i+1}: Ausschnitt ${de(d)} mm tief – hinten bleiben weniger als 40 mm Arbeitsplatte.`);outs.push({x,y:num(D-y-d),w,h:d,name:c.aus.typ==='s'?'Spüle':'Kochfeld'})}
+   const p=mk(r.cs[0],'Arbeitsplatte',W,D,k.apT,[r.xa,yF+D,r.top+k.apT],[1,0,0],[0,-1,0],{mat:'Arbeitsplatte',tint:[1,1,1],front:'yH',...(outs.length?{outs}:{})});p.matId='';p.ci=-1;hw('Arbeitsplatte '+de(k.apT)+' mm, '+de(W)+' × '+de(D)+' mm',1,'Zuschnitt beim Händler oder mit der Origin')}}
  /* Kantenband: welche Kanten, und um wie viel der Zuschnitt kleiner ist als das Fertigmaß */
  for(const p of out){let nW=0,nH=0,txt='';const n=p.name;if(p.rod){}else if(p.isFront){nW=2;nH=2;txt='rundum'}else if(/^Seite|^Mittelwand/.test(n)){nH=1;txt='vorn'}else if(/^Boden|^Deckel|^Fester|^Einlege/.test(n)){nW=1;txt='vorn'}else if(/^Schubkasten (Seite|Vorder|Hinter)/.test(n)){nW=1;txt='oben'}
   const kb=k.kb>0?k.kb:0;p.kbTxt=kb&&txt?txt:'';p.kbLen=kb?nW*p.W+nH*p.H:0;p.cW=num(p.W-kb*nH);p.cH=num(p.H-kb*nW)}
@@ -178,7 +186,8 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
 
 /* ----- Einzelteil als Zeichnung (für die Origin) ----- */
 function partEnts(p,qty){const es=[],tool=S().def.tool;
- es.push({t:'pline',ly:'Kontur',pts:[[0,0],[p.W,0],[p.W,p.H],[0,p.H]],closed:true,rect:true,ct:'outside',cd:num(p.T+0.5),th:p.T});/* Außenkontur 0,5 mm tiefer als die Platte: sicher durch (Noah, 15.12.2026) */
+ es.push(p.poly?{t:'pline',ly:'Kontur',pts:p.poly.map(q=>[q[0],q[1]]),closed:true,ct:'outside',cd:num(p.T+0.5),th:p.T}:{t:'pline',ly:'Kontur',pts:[[0,0],[p.W,0],[p.W,p.H],[0,p.H]],closed:true,rect:true,ct:'outside',cd:num(p.T+0.5),th:p.T});
+ for(const o of p.outs||[])es.push({t:'pline',ly:'Kontur',pts:[[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.h],[o.x,o.y+o.h]],closed:true,rect:true,ct:'inside',cd:num(p.T+0.5)});/* Ausschnitt ganz durch *//* Außenkontur 0,5 mm tiefer als die Platte: sicher durch (Noah, 15.12.2026) */
  for(const g of p.grooves)es.push({t:'pline',ly:'Kontur',pts:[[g.x,g.y],[g.x+g.w,g.y],[g.x+g.w,g.y+g.h],[g.x,g.y+g.h]],closed:true,rect:true,ct:'pocket',cd:g.depth,...(tool>Math.min(g.w,g.h)?{tool:Math.min(6,Math.min(g.w,g.h))}:{})});
  for(const h of p.holes){if(h.mark){es.push({t:'circle',ly:'Hilfslinien',c:[h.x,h.y],r:h.d/2,ct:'guide'},{t:'line',ly:'Hilfslinien',a:[h.x-h.d,h.y],b:[h.x+h.d,h.y],ct:'guide'},{t:'line',ly:'Hilfslinien',a:[h.x,h.y-h.d],b:[h.x,h.y+h.d],ct:'guide'});continue}
   if(h.back)es.push({t:'circle',ly:'Rückseite',c:[h.x,h.y],r:h.d/2,ct:'guide'});else es.push({t:'circle',ly:'Kontur',c:[h.x,h.y],r:h.d/2,ct:'pocket',cd:h.depth,...(tool<h.d-1e-9?{}:{tool:3})})}
@@ -187,15 +196,15 @@ function partEnts(p,qty){const es=[],tool=S().def.tool;
  if(typeof p.front==='string'){const m=p.front,hv=clampN(th*0.8,5,12),pos={x0:[4,p.H/2],xW:[p.W-4-hv,p.H/2],y0:[p.W/2,4],yH:[p.W/2,p.H-4-hv]}[m];es.push({t:'text',ly:'Hilfslinien',p:pos,s:'VORN',h:hv,a:m[0]==='x'?Math.PI/2:0,ct:'guide'});if(m[0]==='x')es[es.length-1].p=[pos[0]+hv,pos[1]]}
  if(p.holes.some(h=>h.back))es.push({t:'text',ly:'Hilfslinien',p:[Math.min(60,p.W*0.15),Math.min(70,p.H*0.3)+th*1.8],s:'Blaue Kreise: von der Rueckseite bohren',h:th*0.7,a:0,ct:'guide'});
  return es}
-const pKey=p=>[p.name,p.matId,p.cW,p.cH,p.W,p.H,p.T,JSON.stringify(p.holes),JSON.stringify(p.grooves),JSON.stringify(p.ticks)].join('|');
+const pKey=p=>[p.name,p.matId,p.cW,p.cH,p.W,p.H,p.T,JSON.stringify(p.holes),JSON.stringify(p.grooves),JSON.stringify(p.ticks),JSON.stringify(p.poly||0),JSON.stringify(p.outs||0)].join('|');
 function list(k){const m=new Map();for(const p of parts(k)){const key=pKey(p);if(!m.has(key))m.set(key,{p,n:0,cabs:new Set()});const r=m.get(key);r.n++;if(p.ci>=0)r.cabs.add(p.ci+1)}return[...m.values()]}
 
 /* ----- 3D ----- */
 function circlePoly(x,y,r){const n=r>10?40:20,o=[];for(let i=0;i<n;i++)o.push([x+r*Math.cos(i*2*Math.PI/n),y+r*Math.sin(i*2*Math.PI/n)]);return o}
 function model3(k){const ps=parts(k),out=[];let b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];if(cache3.size>600)cache3.clear();
- for(const p of ps){const key=[p.W,p.H,p.T,JSON.stringify(p.holes),JSON.stringify(p.grooves)].join('|');let sec=cache3.get(key);
-  if(!sec){const cuts=[...p.holes.filter(h=>!h.back&&!h.mark).map(h=>({d:h.depth,polys:[circlePoly(h.x,h.y,h.d/2)]})),...p.grooves.map(g=>({d:g.depth,polys:[[[g.x,g.y],[g.x+g.w,g.y],[g.x+g.w,g.y+g.h],[g.x,g.y+g.h]]]}))];
-   sec=A.sectionsOf([[[0,0],[p.W,0],[p.W,p.H],[0,p.H]]],cuts,p.T).sections;cache3.set(key,sec)}
+ for(const p of ps){const key=[p.W,p.H,p.T,JSON.stringify(p.holes),JSON.stringify(p.grooves),JSON.stringify(p.poly||0),JSON.stringify(p.outs||0)].join('|');let sec=cache3.get(key);
+  if(!sec){const cuts=[...p.holes.filter(h=>!h.back&&!h.mark).map(h=>({d:h.depth,polys:[circlePoly(h.x,h.y,h.d/2)]})),...p.grooves.map(g=>({d:g.depth,polys:[[[g.x,g.y],[g.x+g.w,g.y],[g.x+g.w,g.y+g.h],[g.x,g.y+g.h]]]})),...(p.outs||[]).map(o=>({d:p.T,polys:[[[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.h],[o.x,o.y+o.h]]]}))];
+   sec=A.sectionsOf([p.poly||[[0,0],[p.W,0],[p.W,p.H],[0,p.H]]],cuts,p.T).sections;cache3.set(key,sec)}
   const w=[p.u[1]*p.v[2]-p.u[2]*p.v[1],p.u[2]*p.v[0]-p.u[0]*p.v[2],p.u[0]*p.v[1]-p.u[1]*p.v[0]];
   for(const[x,y,z]of[[0,0,0],[p.W,p.H,p.T]])for(let i=0;i<3;i++){const val=p.o[i]+p.u[i]*x+p.v[i]*y+w[i]*z;b[i]=Math.min(b[i],val);b[i+3]=Math.max(b[i+3],val)}
   out.push({T:p.T,sections:sec,o:p.o,u:p.u,v:p.v,tint:p.tint,color:p.rod?[0.75,0.78,0.82]:p.matId?mat(p.matId)[2]:null,hide:p.isFront&&!showFront})}
@@ -221,6 +230,7 @@ function draw(){const c=cv(),k=K();if(!c.clientWidth)return;const dpr=window.dev
  const T=(s,x,y,col='#9aa3ad',al='center',rot=0)=>{g.save();g.translate(x,y);g.rotate(rot);g.font='12.5px "IBM Plex Sans",system-ui,sans-serif';g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';g.fillText(s,0,0);g.restore()};
  const mc=mat(k.matK)[2],wood=css(mc),woodD=css(mc,0.78),t=k.t;
  for(const r of sockelRuns(k))R(r.xa,0,r.xb-r.xa,k.sh,'#3a3f46','#5a616b');
+ if(k.ap)for(const p of parts(k))if(p.mat==='Arbeitsplatte'){R(p.o[0],p.o[2]-p.T,p.W,p.T,'#8a7a63','#c9b48f');for(const o of p.outs||[])R(p.o[0]+o.x,p.o[2]-p.T,o.w,p.T,'#16191d',null)}
  k.cabs.forEach((c,ci)=>{const X=cabX(k,ci),act=ci===cur,z0=cz(k,c);
   R(X,z0,c.b,c.h,'#20242a',null);
   R(X,z0,t,c.h,wood,woodD);R(X+c.b-t,z0,t,c.h,wood,woodD);R(X+t,z0,c.b-2*t,t,wood,woodD);R(X+t,z0+c.h-t,c.b-2*t,t,wood,woodD);
@@ -298,6 +308,8 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
   ${c.front==='f'?fronts(c,k).map((f,i)=>sel('kc_fs'+i,'Tür '+(i+1)+' Band',f.side,[['l','links'],['r','rechts']])).join(''):''}
   ${inp('kc_zo','Unterkante über Boden',c.zo)}${note('0 = steht auf dem Boden bzw. Sockel. Für Hängeschränke die Höhe eintragen.')}
   ${sel('kc_lage','Lage',c.ox!=null?'frei':'reihe',[['reihe','In der Reihe (rechts neben dem vorigen)'],['frei','Frei – z. B. über einem Unterschrank']])}${c.ox!=null?inp('kc_ox','Abstand von links',c.ox):''}
+  ${k.ap&&!(c.zo>0)&&c.h+cz(k,c)<=1000?sel('kc_aus','Ausschnitt Arbeitsplatte',c.aus?c.aus.typ:'',[['','keiner'],['s','Spüle'],['k','Kochfeld']])+(c.aus?inp('kc_ausw','Ausschnitt Breite',c.aus.w)+inp('kc_ausd','Ausschnitt Tiefe',c.aus.d)+note('Maße aus der Einbauanleitung von Spüle bzw. Kochfeld übernehmen. Der Ausschnitt sitzt mittig über dem Korpus.'):''):''}
+  ${k.sockel&&!(c.zo>0)&&c.ox==null?inp('kc_saw','Ausklinkung Sockelblende Breite (0 = keine)',c.sa?c.sa.w:0)+(c.sa?inp('kc_sah','Ausklinkung Höhe',c.sa.h):''):''}
   <button class="btn kpdel" id="kc_del" ${k.cabs.length<2?'disabled':''}>Diesen Korpus löschen</button>`)}
  ${c.front==='s'?'':sec('in','Innenaufteilung',`${c.mw.length} Wände · ${c.fb.length+c.eb.length} Böden${c.ks.length?' · Stange':''}`,`
   ${inp('kc_nm','Mittelwände',c.nm)}${inp('kc_nf','Feste Böden je Fach',c.nf)}${inp('kc_ne','Einlegeböden je Fach',c.ne)}
@@ -316,7 +328,8 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
   ${k.lr!=='aus'?inp('kr_btD','Bohr-Ø mm',k.btD)+inp('kr_btT','Bohrtiefe mm',k.btT)+inp('kr_btA','Lochmitte unter Boden mm',k.btA)+note('Voreingestellt für Häfele „Jimmy“ (Bohr-Ø 4). Löcher 37 mm von vorn und hinten.'):''}
   ${sel('kr_griff','Griffe',k.griff,[['n','keine'],['b','Bügelgriff'],['p','keine – Push-to-open (Blum TIP-ON)']])}
   ${k.griff==='p'?note('Türen: Topfbänder ohne Federung + TIP-ON mit Adapterplatte (geschraubt, keine Bohrung). Schubkästen: TANDEM in der TIP-ON-Ausführung + Synchronisation. Die Klappe (Lift 90°) bleibt mit Griff – Bestellnummern mit dem Blum-Katalog prüfen.'):''}${k.griff==='b'?inp('kr_grA','Lochabstand',k.grA)+inp('kr_grR','Abstand zur Türkante',k.grR)+inp('kr_grO','Abstand oben/unten',k.grO):''}`)}
- ${sec('sock','Sockel',k.sockel?de(k.sh)+' mm hoch':'ohne',`${chk('kr_sockel','Sockel unter den stehenden Korpussen',k.sockel)}${k.sockel?inp('kr_sh','Sockelhöhe mm',k.sh)+inp('kr_sr','Rücksprung mm',k.sr):''}`)}`;
+ ${sec('sock','Sockel',k.sockel?de(k.sh)+' mm hoch':'ohne',`${chk('kr_sockel','Sockel unter den stehenden Korpussen',k.sockel)}${k.sockel?inp('kr_sh','Sockelhöhe mm',k.sh)+inp('kr_sr','Rücksprung mm',k.sr):''}`)}
+ ${sec('ap','Arbeitsplatte',k.ap?de(k.apT)+' mm':'ohne',`${chk('kr_ap','Arbeitsplatte über den Unterschränken',k.ap)}${k.ap?inp('kr_apT','Stärke mm',k.apT)+inp('kr_apU','Überstand vor den Fronten mm',k.apU)+note('Liegt auf allen stehenden Korpussen bis 1000 mm Höhe, nicht über Hochschränken. Ausschnitte für Spüle und Kochfeld stellst du beim jeweiligen Korpus ein.'):''}`)}`;
  $('kpform').querySelectorAll('details.kpsec').forEach(d=>d.addEventListener('toggle',()=>{d.open?openSec.add(d.dataset.sec):openSec.delete(d.dataset.sec)}));
  $('kpform').querySelectorAll('[data-kpcab]').forEach(bt=>bt.onclick=()=>{cur=+bt.dataset.kpcab;pick=null;refresh()});
  const val=el=>{const v=pnum(el.value);if(v==null&&el.value.trim())msg(`„${el.value}“ ist keine Zahl – der alte Wert bleibt.`);return v},on=(id,fn)=>{const el=$(id);if(!el)return;el.addEventListener('change',()=>{$('kpmsg').textContent='';fn(el);refresh()});if(el.tagName==='INPUT'&&el.type==='text')el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()})};
@@ -332,7 +345,9 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
  $('kc_add').onclick=()=>{A.commit(()=>{const n=JSON.parse(JSON.stringify(c));if(c.ox!=null)n.ox=c.ox+c.b;/* freier Korpus: Kopie rechts daneben */k.cabs.splice(cur+1,0,n)});cur++;pick=null;refresh()};
  $('kc_del').onclick=()=>{if(k.cabs.length<2)return;A.commit(()=>{k.cabs.splice(cur,1)});cur=Math.max(0,cur-1);pick=null;refresh()};
  for(const[f,,min,max]of F_ROW)on('kr_'+f,set(k,f,min,max));on('kr_kb',set(k,'kb',0,5));on('kr_griff',el=>A.commit(()=>{k.griff=el.value}));on('kr_grA',set(k,'grA',32,800));on('kr_grR',set(k,'grR',15,300));on('kr_grO',set(k,'grO',15,600));for(const f of['matK','matF','matR'])on('kr_'+f,el=>A.commit(()=>{k[f]=el.value}));on('kr_svT',set(k,'svT',5,25));on('kr_svX',set(k,'svX',5,20));on('kr_svO',set(k,'svO',-10,10));for(const f of['nut','dub','sv','topf','sockel'])on('kr_'+f,el=>A.commit(()=>{k[f]=el.checked}));
- on('kr_lr',el=>A.commit(()=>{k.lr=el.value}));on('kr_btD',set(k,'btD',2,12));on('kr_btT',set(k,'btT',3,16));on('kr_btA',set(k,'btA',0,20));on('kr_sh',set(k,'sh',30,300));on('kr_sr',set(k,'sr',0,200));fillPick()}
+ on('kr_lr',el=>A.commit(()=>{k.lr=el.value}));on('kr_btD',set(k,'btD',2,12));on('kr_btT',set(k,'btT',3,16));on('kr_btA',set(k,'btA',0,20));on('kr_sh',set(k,'sh',30,300));on('kr_ap',el=>A.commit(()=>{k.ap=el.checked}));on('kr_apT',set(k,'apT',10,80));on('kr_apU',set(k,'apU',0,100));
+ on('kc_aus',el=>A.commit(()=>{if(!el.value)delete c.aus;else c.aus={typ:el.value,w:el.value==='s'?560:560,d:el.value==='s'?480:490}}));on('kc_ausw',el=>{const v=val(el);if(v!=null&&c.aus)A.commit(()=>{c.aus.w=clampN(v,50,2000)})});on('kc_ausd',el=>{const v=val(el);if(v!=null&&c.aus)A.commit(()=>{c.aus.d=clampN(v,50,1000)})});
+ on('kc_saw',el=>{const v=val(el);if(v==null)return;A.commit(()=>{if(v>0)c.sa={w:clampN(v,10,3000),h:c.sa?c.sa.h:60};else delete c.sa})});on('kc_sah',el=>{const v=val(el);if(v!=null&&c.sa)A.commit(()=>{c.sa.h=clampN(v,5,300)})});on('kr_sr',set(k,'sr',0,200));fillPick()}
 function scaleX(c,k){/* bei neuer Breite: Mittelwände neu verteilen, Böden bleiben in ihrem Fach */spreadWalls(c,k)}
 function spreadWalls(c,k){const n=c.mw.length,iw=c.b-2*k.t;c.mw=c.mw.map(x=>Math.min(x,c.b-2*k.t-1));const fx=[c.fb,c.eb].map(l=>l.map(s=>{const cs=comps(c,k);return Math.max(0,cs.findIndex(f=>s.x>=f.x0&&s.x<=f.x1))}));
  c.mw=[];for(let i=0;i<n;i++)c.mw.push(num(k.t+(iw-n*k.t)/(n+1)*(i+1)+i*k.t));const cs=comps(c,k);[c.fb,c.eb].forEach((l,li)=>l.forEach((s,i)=>{const f=cs[Math.min(fx[li][i],cs.length-1)];s.x=num((f.x0+f.x1)/2)}))}
@@ -361,7 +376,7 @@ function openList(){const k=K(),rows=list(k),kb=k.kb>0;
  {const h=hwRows(k);$('kplH').innerHTML=h.length?`<tr><th>Beschlag</th><th>Stück</th><th>Hinweis</th></tr>`+h.map(r=>`<tr><td>${A.esc(r.name)}</td><td>${r.n}</td><td>${A.esc(r.note)}</td></tr>`).join(''):'<tr><td>Keine Beschläge</td></tr>'}
  $('dKpl').classList.add('open')}
 /* Platten und Kantenband je Dekor und Stärke (Fläche = Zuschnittmaß, ohne Verschnitt) */
-function matRows(k){const m=new Map();for(const r of list(k)){const p=r.p;if(p.rod)continue;const mt=p.matId?matTxt(p):p.mat==='Rückwand'?'Rückwand / Schubkastenboden':p.isFront?'Fronten':p.box?'Schubkasten-Zargen':'Korpus',key=mt+'|'+p.T;const o=m.get(key)||{mat:mt,T:p.T,qm:0,kb:0,n:0};o.qm+=p.cW*p.cH*r.n/1e6;o.kb+=p.kbLen*r.n/1000;o.n+=r.n;m.set(key,o)}return[...m.values()].sort((a,b)=>b.qm-a.qm)}
+function matRows(k){const m=new Map();for(const r of list(k)){const p=r.p;if(p.rod)continue;const mt=p.matId?matTxt(p):p.mat==='Arbeitsplatte'?'Arbeitsplatte':p.mat==='Rückwand'?'Rückwand / Schubkastenboden':p.isFront?'Fronten':p.box?'Schubkasten-Zargen':'Korpus',key=mt+'|'+p.T;const o=m.get(key)||{mat:mt,T:p.T,qm:0,kb:0,n:0};o.qm+=p.cW*p.cH*r.n/1e6;o.kb+=p.kbLen*r.n/1000;o.n+=r.n;m.set(key,o)}return[...m.values()].sort((a,b)=>b.qm-a.qm)}
 function hwRows(k){return[...parts(k).hw].map(([name,o])=>({name,n:o.n,note:o.note}))}
 function csv(sep,cut){let rows=list(K());if(cut)rows=rows.filter(r=>!r.p.rod);if(cut)return'Length,Width,Qty,Material,Label,Enabled\n'+rows.map(r=>[Math.max(r.p.cW,r.p.cH),Math.min(r.p.cW,r.p.cH),r.n,(r.p.matId?r.p.matId+' ':'')+r.p.T+'mm',r.p.name,'true'].join(',')).join('\n')+'\n';
  return'﻿Nr;Teil;Länge;Breite;Stärke;Zuschnitt Länge;Zuschnitt Breite;Kante;Material;Stück;Korpus\n'+rows.map((r,i)=>[i+1,r.p.name,de(Math.max(r.p.W,r.p.H)),de(Math.min(r.p.W,r.p.H)),de(r.p.T),de(Math.max(r.p.cW,r.p.cH)),de(Math.min(r.p.cW,r.p.cH)),r.p.kbTxt,matTxt(r.p),r.n,[...r.cabs].join(' ')].join(sep)).join('\n')+'\n'+'\nMaterial;Stärke;Teile;Fläche m²;Kantenband m\n'+matRows(K()).map(o=>[o.mat,de(o.T),o.n,de(Math.round(o.qm*100)/100),de(Math.round(o.kb*100)/100)].join(sep)).join('\n')+'\n'+'\nBeschlag;Stück;Hinweis\n'+hwRows(K()).map(r=>[r.name,r.n,r.note].join(sep)).join('\n')+'\n'}
@@ -378,7 +393,7 @@ function toDrawing(how){const rows=list(K()).filter(r=>!r.p.rod),all=[];let x=0,
  A.log(`Korpusplaner: ${rows.length} verschiedene Teile ${old&&how!=='add'?'neu gelegt – die Teile vom letzten Mal wurden ersetzt':'in die Zeichnung gelegt'}. Für die Origin: ein Teil antippen, „SVG für Origin“, „Nur die gewählten Objekte ausgeben“ anhaken und „Bohrungen … mitnehmen“ – einfacher: im Planer in der Stückliste „SVG“ je Teil.`,'ok')}
 
 /* ----- Zuschnittplan: Teile in Streifen auf Platten verteilen (einfache, sägegerechte Aufteilung) ----- */
-function nest(k){k=k||K();const pieces=[];list(k).filter(r=>!r.p.rod).forEach((r,i)=>{const p=r.p;/* Länge (größeres Maß) läuft in Plattenlänge = Maserung längs */
+function nest(k){k=k||K();const pieces=[];list(k).filter(r=>!r.p.rod&&r.p.mat!=='Arbeitsplatte').forEach((r,i)=>{const p=r.p;/* Länge (größeres Maß) läuft in Plattenlänge = Maserung längs */
   for(let n=0;n<r.n;n++)pieces.push({nr:i+1,name:p.name,w:Math.max(p.cW,p.cH),h:Math.min(p.cW,p.cH),matId:p.matId,T:p.T,kind:p.mat||(p.box?'Schubkasten':'Platte')})});return nestOf(pieces,k)}
 /* pieces: [{nr,name,w,h,matId,T,kind}] */
 function nestOf(pieces,k){k=k||K();const groups=new Map(),uw=k.plL-2*k.rand,uh=k.plB-2*k.rand,misfit=[];
@@ -429,6 +444,6 @@ function key(e){const t=e.target,inField=t&&(t.tagName==='INPUT'||t.tagName==='S
  if((e.ctrlKey||e.metaKey)&&!inField){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?A.redo():A.undo();refresh()}else if(k==='y'){e.preventDefault();A.redo();refresh()}
   /* andere Strg-Buchstaben nicht an den Browser geben (Strg+R lädt sonst die Seite neu) */else if(/^[a-z]$/.test(k)&&!e.altKey){e.preventDefault();msg(k==='p'?'Drucken: Stückliste oder Zuschnittplan öffnen und dort „Drucken“.':'Dieses Strg-Kürzel gibt es im Korpusplaner nicht – F1 zeigt die Bedienung.')}return}
  if((e.key==='Delete'||e.key==='Backspace')&&!inField&&pick){e.preventDefault();removePick()}}
-return{nestOf,nestHTMLOf,matName,mat,openAll:()=>{['cab','in','mat','verb','besch','sock'].forEach(x=>openSec.add(x));refresh()},clean,select:i=>{cur=i;pick=null;refresh()},fronts,nest,MATS,open,close,isOpen,key,parts,list,partEnts,model3,get state(){return K()},refresh,get view(){return view},hitAt,csv,DEF}})();
+return{nestOf,nestHTMLOf,matName,mat,openAll:()=>{['cab','in','mat','verb','besch','sock','ap'].forEach(x=>openSec.add(x));refresh()},clean,select:i=>{cur=i;pick=null;refresh()},fronts,nest,MATS,open,close,isOpen,key,parts,list,partEnts,model3,get state(){return K()},refresh,get view(){return view},hitAt,csv,DEF}})();
 /* wiederhergestellte Planung aus dem Browserspeicher prüfen */
 {const s=window.__cad.S;if(s.korpus)s.korpus=window.KORPUS.clean(s.korpus)||undefined}
