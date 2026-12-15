@@ -28,7 +28,7 @@ function clean(o){if(!o||typeof o!=='object'||!Array.isArray(o.cabs))return null
  k.lr=['boden','voll','aus'].includes(o.lr)?o.lr:d.lr;k.griff=['n','b'].includes(o.griff)?o.griff:d.griff;for(const f of['matK','matF','matR'])k[f]=MATS.some(m=>m[0]===o[f])?o[f]:'';
  const pts=a=>(Array.isArray(a)?a:[]).slice(0,60).filter(q=>q&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y}));
  k.cabs=o.cabs.slice(0,50).map(c=>{const n=newCab();if(!c||typeof c!=='object')return n;for(const f of['b','h','d','zo','sfh','sn','nm','nf','ne'])if(fin(c[f]))n[f]=c[f];n.front=FRONTS.includes(c.front)?c.front:'2';n.nm=clampN(Math.round(n.nm),0,6);n.nf=clampN(Math.round(n.nf),0,12);n.ne=clampN(Math.round(n.ne),0,12);
-  n.mw=(Array.isArray(c.mw)?c.mw:[]).slice(0,20).filter(fin);n.fb=pts(c.fb);n.eb=pts(c.eb);n.ks=pts(c.ks);return n});if(!k.cabs.length)k.cabs=[newCab()];tidy(k);return k}
+  if(fin(c.ox))n.ox=clampN(c.ox,0,20000);if(typeof c.fs==='string'&&/^[lr]{1,7}$/.test(c.fs))n.fs=c.fs;n.mw=(Array.isArray(c.mw)?c.mw:[]).slice(0,20).filter(fin);n.fb=pts(c.fb);n.eb=pts(c.eb);n.ks=pts(c.ks);return n});if(!k.cabs.length)k.cabs=[newCab()];tidy(k);return k}
 const K=()=>{const s=S();if(!s.korpus)s.korpus=DEF();for(const f in BT)if(s.korpus[f]==null)s.korpus[f]=BT[f];for(const c of s.korpus.cabs){if(!c.ks)c.ks=[];if(c.zo==null)c.zo=0;if(c.sfh==null)c.sfh=140}return s.korpus};
 const num=v=>Math.round(v*100)/100,de=v=>String(num(v)).replace('.',',');
 /* Zahl aus einem Feld – wie in der Befehlszeile darf gerechnet werden (720-2*19) */
@@ -38,12 +38,12 @@ const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Unterkante des Korpus über dem Boden: eigener Wert (Hängeschrank) oder Sockelhöhe */
 const cz=(k,c)=>c.zo>0?c.zo:(k.sockel?k.sh:0);
 /* Sockel nur unter zusammenhängenden Korpussen, die auf dem Boden stehen */
-function sockelRuns(k){const o=[];if(!k.sockel)return o;let x=0,run=null;for(const c of k.cabs){if(!(c.zo>0)){if(!run){run={xa:x,xb:x,dm:c.d,n:[]};o.push(run)}run.xb=x+c.b;run.dm=Math.min(run.dm,c.d);run.n.push(x+c.b)}else run=null;x+=c.b}return o}
+function sockelRuns(k){const o=[];if(!k.sockel)return o;let x=0,run=null;for(const c of k.cabs){if(c.ox!=null)continue;/* frei gesetzte Korpusse (z. B. Hängeschrank darüber) bekommen keinen Sockel */if(!(c.zo>0)){if(!run){run={xa:x,xb:x,dm:c.d,n:[]};o.push(run)}run.xb=x+c.b;run.dm=Math.min(run.dm,c.d);run.n.push(x+c.b)}else run=null;x+=c.b}return o}
 /* Fronten eines Korpus in Korpus-Koordinaten: [{typ:'t'|'s', side, x, z, w, h}] */
 function fronts(c,k){const fg=k.fuge,o=[],doors=(ty,z,h)=>{if(ty==='l'||ty==='r')o.push({typ:'t',side:ty,x:fg,z,w:c.b-2*fg,h});else if(ty==='2'){const w=(c.b-3*fg)/2;o.push({typ:'t',side:'l',x:fg,z,w,h},{typ:'t',side:'r',x:2*fg+w,z,w,h})}};
  if(c.front==='s'){const n=c.sn,h=(c.h-(n+1)*fg)/n;for(let i=0;i<n;i++)o.push({typ:'s',x:fg,z:fg+i*(h+fg),w:c.b-2*fg,h})}
  else if(c.front[0]==='m'){const hs=clampN(c.sfh||140,80,c.h-300),hd=c.h-3*fg-hs;doors(c.front[1],fg,hd);o.push({typ:'s',x:fg,z:2*fg+hd,w:c.b-2*fg,h:hs})}
- else if(c.front==='f'){/* eine Tür je Fach: geteilt in der Mitte jeder Mittelwand; erste Tür Band links, alle anderen Band rechts */const cs=[...c.mw].sort((a,b)=>a-b).map(x=>x+k.t/2),ed=[fg,...cs.flatMap(m=>[m-fg/2,m+fg/2]),c.b-fg];for(let i=0;i<ed.length;i+=2)o.push({typ:'t',side:i===0?'l':'r',x:ed[i],z:fg,w:ed[i+1]-ed[i],h:c.h-2*fg})}
+ else if(c.front==='f'){/* eine Tür je Fach: geteilt in der Mitte jeder Mittelwand; erste Tür Band links, alle anderen Band rechts */const cs=[...c.mw].sort((a,b)=>a-b).map(x=>x+k.t/2),ed=[fg,...cs.flatMap(m=>[m-fg/2,m+fg/2]),c.b-fg];for(let i=0;i<ed.length;i+=2)o.push({typ:'t',side:(c.fs||'')[i/2]||(i===0?'l':'r'),x:ed[i],z:fg,w:ed[i+1]-ed[i],h:c.h-2*fg})}
  else if(c.front==='k')o.push({typ:'k',x:fg,z:fg,w:c.b-2*fg,h:c.h-2*fg});/* Klappe nach oben (Oberschrank) */
  else doors(c.front,fg,c.h-2*fg);return o}
 /* ----- Fächer ----- */
@@ -71,7 +71,7 @@ function hingeYs(H){const n=H>1600?4:H>900?3:H>=150?2:1;if(n===1)return[num(H/2)
 function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
  /* Beschläge zählen: Name → Stück */const HW=new Map(),hw=(name,n,note)=>{if(!(n>0))return;const o=HW.get(name)||{n:0,note:note||''};o.n+=n;HW.set(name,o)};out.hw=HW;
  const mk=(ci,name,W,H,T,o,u,v,x={})=>{const p=Object.assign({ci,name,W:num(W),H:num(H),T,o,u,v,holes:[],grooves:[],ticks:[],tint:[1,1,1]},x);p.matId=p.rod?'':p.isFront?k.matF:p.mat==='Rückwand'?k.matR:k.matK;if(p.matId)p.tint=p.name.startsWith('Sockel')?[0.8,0.8,0.8]:[1,1,1];out.push(p);return p};
- k.cabs.forEach((c,ci)=>{const z0=cz(k,c),dE=k.nut?c.d-k.na-k.rw:c.d,svs=k.sv&&dE>=140?[37,dE-37]:[],xs=!k.dub?[]:svs.length?dubSv(dE):dubPos(dE),xs0=xs,svs0=svs;
+ k.cabs.forEach((c,ci)=>{x0=cabX(k,ci);const z0=cz(k,c),dE=k.nut?c.d-k.na-k.rw:c.d,svs=k.sv&&dE>=140?[37,dE-37]:[],xs=!k.dub?[]:svs.length?dubSv(dE):dubPos(dE),xs0=xs,svs0=svs;
   const SL=mk(ci,'Seite links',c.d,c.h,t,[x0,0,z0],[0,1,0],[0,0,1],{front:'x0'}),SR=mk(ci,'Seite rechts',c.d,c.h,t,[x0+c.b,c.d,z0],[0,-1,0],[0,0,1],{front:'xW'});
   const BO=mk(ci,'Boden',c.b-2*t,c.d,t,[x0+t,0,z0],[1,0,0],[0,1,0],{front:'y0'}),DE=mk(ci,'Deckel',c.b-2*t,c.d,t,[x0+t,c.d,z0+c.h],[1,0,0],[0,-1,0],{front:'yH'});
   const hole=(p,x,y,d,depth,back,mark,pin)=>p.holes.push({x:num(x),y:num(y),d,depth,back:!!back,...(mark?{mark:1}:{}),...(pin?{pin:1}:{})});
@@ -163,7 +163,9 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
    const bad=h=>p.holes.some(o=>o!==h&&!o.mark&&!drop.has(o)&&near(o,h)&&(o.back===h.back||o.depth+h.depth>=p.T-1));
    for(const h of p.holes.filter(isPin).sort((a,b)=>(b.back?1:0)-(a.back?1:0))){if(!bad(h))continue;const x1=h.x;let ok=false;for(const dx of[16,-16,32,-32]){const x=num(x1+dx);if(x<20||x>p.W-20)continue;h.x=x;if(!bad(h)){ok=true;break}}if(!ok){h.x=x1;drop.add(h)}}
    if(drop.size)p.holes=p.holes.filter(h=>!drop.has(h))}
-  x0+=c.b});
+  });
+ /* Korpusse, die sich überschneiden */
+ for(let i=0;i<k.cabs.length;i++)for(let j=i+1;j<k.cabs.length;j++){const a=k.cabs[i],b=k.cabs[j],xa=cabX(k,i),xb=cabX(k,j),za=cz(k,a),zb=cz(k,b);if(xa<xb+b.b-0.5&&xb<xa+a.b-0.5&&za<zb+b.h-0.5&&zb<za+a.h-0.5)out.warn.push(`Korpus ${i+1} und ${j+1} überschneiden sich – Höhe über Boden oder Abstand von links ändern.`)}
  for(const r of sockelRuns(k)){const W=r.xb-r.xa,yb=r.dm-50,len=yb-t-(k.sr+t),G={tint:[0.8,0.8,0.8]};
   mk(-1,'Sockelblende vorn',W,k.sh,t,[r.xa,k.sr+t,0],[1,0,0],[0,0,1],{...G});mk(-1,'Sockelblende hinten',W,k.sh,t,[r.xa,yb,0],[1,0,0],[0,0,1],{...G});
   const xq=[r.xa,...r.n.map((x,i)=>i===r.n.length-1?x-t:x-t/2)];if(len>20)for(const q of xq)mk(-1,'Sockel Querstück',len,k.sh,t,[q,k.sr+t,0],[0,1,0],[0,0,1],{...G})}
@@ -203,8 +205,9 @@ function upd3(){clearTimeout(timer);timer=setTimeout(()=>{if(!isOpen())return;if
 
 /* ----- Vorderansicht ----- */
 const cv=()=>$('kpcv');
-function rowW(k){return k.cabs.reduce((s,c)=>s+c.b,0)}
-function cabX(k,i){let x=0;for(let j=0;j<i;j++)x+=k.cabs[j].b;return x}
+/* Lage von links: Korpusse in der Reihe stehen nebeneinander, frei gesetzte (ox) liegen bei ox und schieben die Reihe nicht weiter */
+function rowW(k){return Math.max(0,...k.cabs.map((c,i)=>cabX(k,i)+c.b))}
+function cabX(k,i){if(k.cabs[i].ox!=null)return k.cabs[i].ox;let x=0;for(let j=0;j<i;j++)if(k.cabs[j].ox==null)x+=k.cabs[j].b;return x}
 function fitView(){const c=cv(),k=K(),W=rowW(k),H=Math.max(...k.cabs.map(c=>c.h+cz(k,c))),w=c.clientWidth,h=c.clientHeight,kh=(()=>{const q=document.querySelector('.kphint');return q&&q.offsetParent&&getComputedStyle(q).display!=='none'?q.offsetHeight:0})(),ml=Math.min(110,Math.max(w<420?44:72,w*0.16)),mb=Math.min(105,Math.max(h<330?44:72,h*0.16))+kh,mt=Math.max(Math.min(95,h*0.14),(document.querySelector('.kptools')?document.querySelector('.kptools').offsetHeight:0)+42);view.s=Math.max(0.005,Math.min((w-2*ml)/W,(h-mb-mt)/H));view.ox=(w-W*view.s)/2;view.oy=h-mb-((h-mb-mt)-H*view.s)/2}
 const sx=x=>view.ox+x*view.s,sy=z=>view.oy-z*view.s;
 function items(k){/* anklickbare Dinge: {type:'fb'|'eb'|'mw', ci, i, rect:[x,z,w,h] in mm (Zeile)} */const o=[];
@@ -242,20 +245,22 @@ function dims(g,k,T){const de=v=>String(Math.round(v*10)/10).replace('.',',');co
  const bg=r=>{g.fillStyle='#16191dd9';g.fillRect(r[0]+2,r[1]+1,r[2]-4,r[3]-2)};
  const dV=(za,zb,px,txt,ext,side=-1,inner)=>{const a=sy(za),b=sy(zb),r=[px+side*9-8,(a+b)/2-tw(txt)/2,16,tw(txt)],show=a-b>=Math.max(30,tw(txt)-4)&&free(r);if(inner&&(!show||!free([px-3,b,6,a-b])))return;line(px,a,px,b);tick(px,a);tick(px,b);if(ext!=null){line(ext,a,px+side*5,a);line(ext,b,px+side*5,b)}if(show){used.push(r);if(inner)bg(r);T(txt,px+side*9,(a+b)/2,col,'center',-Math.PI/2)}};
  /* unten: Korpusbreiten, darunter Gesamtbreite */
- const y1=sy(0)+26,y2=sy(0)+54;let X=0;k.cabs.forEach(c=>{dH(X,X+c.b,y1,de(c.b),sy(0)+4);X+=c.b});if(k.cabs.length>1)dH(0,W,y2,de(W),y1+4);
+ const y1=sy(0)+26,y2=sy(0)+54;k.cabs.forEach((c,i)=>{if(c.ox==null){const X=cabX(k,i);dH(X,X+c.b,y1,de(c.b),sy(0)+4)}});if(k.cabs.length>1)dH(0,W,y2,de(W),y1+4);
+ /* frei gesetzte Korpusse: Breite und Abstand von links über dem Korpus */
+ k.cabs.forEach((c,i)=>{if(c.ox==null)return;const X=c.ox,z=cz(k,c),yb=sy(z)+22;dH(X,X+c.b,yb,de(c.b),sy(z)+4);if(X>0.5)dH(0,X,yb,de(X),null)});
  /* links: Abstand zum Boden (Sockel oder Hängehöhe) + Korpus, außen Gesamthöhe */
  const side=(c,xe,sg)=>{const z=cz(k,c),xa=xe+sg*26,xb=xe+sg*54;if(z>0)dV(0,z,xa,de(z),xe+sg*4,sg);dV(z,z+c.h,xa,de(c.h),xe+sg*4,sg);if(z>0||Hm>z+c.h+1e-6)dV(0,sg<0?Hm:z+c.h,xb,de(sg<0?Hm:z+c.h),xa+sg*4,sg)};
  const c0=k.cabs[0],cl=k.cabs[k.cabs.length-1];side(c0,sx(0),-1);if(k.cabs.length>1&&(Math.abs(cl.h-c0.h)>1e-6||Math.abs(cz(k,cl)-cz(k,c0))>1e-6))side(cl,sx(W),1);
- X=0;k.cabs.forEach((c,ci)=>{if(ci>0&&ci<k.cabs.length-1&&(Math.abs(c.h-c0.h)>1e-6||Math.abs(cz(k,c)-cz(k,c0))>1e-6))T('Höhe '+de(c.h)+(c.zo>0?' · '+de(c.zo)+' über Boden':''),sx(X+c.b/2),sy(top(c))-32,col);X+=c.b});
+ k.cabs.forEach((c,ci)=>{const X=cabX(k,ci);if(ci>0&&(ci<k.cabs.length-1||c.ox!=null)&&(Math.abs(c.h-c0.h)>1e-6||Math.abs(cz(k,c)-cz(k,c0))>1e-6))T('Höhe '+de(c.h)+(c.zo>0?' · '+de(c.zo)+' über Boden':''),sx(X+c.b/2),sy(top(c))-(c.ox!=null?40:32),col)});
  /* innen: lichte Breite und lichte Höhen je Fach, Stangenhöhe, Frontmaße der Schubkästen */
- g.strokeStyle='rgba(90,209,232,.75)';X=0;
- k.cabs.forEach(c=>{const z0=cz(k,c);if(c.front!=='s')for(const f of comps(c,k)){const xm=(f.x0+f.x1)/2,inF=l=>l.filter(s=>Math.abs(compAt(c,k,s.x).x0-f.x0)<1e-6);
+ g.strokeStyle='rgba(90,209,232,.75)';let X=0;
+ k.cabs.forEach((c,ci)=>{X=cabX(k,ci);const z0=cz(k,c);if(c.front!=='s')for(const f of comps(c,k)){const xm=(f.x0+f.x1)/2,inF=l=>l.filter(s=>Math.abs(compAt(c,k,s.x).x0-f.x0)<1e-6);
     const lv=[{a:t,b:t},...inF(c.fb).map(s=>({a:s.y,b:s.y+t})),...inF(c.eb).map(s=>({a:s.y,b:s.y+t})),{a:c.h-t,b:c.h-t}].sort((p,q)=>p.a-q.a);
     dH(X+f.x0,X+f.x1,sy(z0+c.h-t)+16,de(f.x1-f.x0),0,1);
     const px=sx(X+f.x0)+13;if((f.x1-f.x0)*view.s>=44)for(let i=0;i<lv.length-1;i++){const lo=lv[i].b,hi=lv[i+1].a;if(hi-lo>1)dV(z0+lo,z0+hi,px,de(hi-lo),null,1,1)}
     for(const s of inF(c.ks||[]))T('Stange '+de(s.y),sx(X+xm),sy(z0+s.y)+k.ksD/2*view.s+11,col)}
   for(const f of fronts(c,k))if(f.typ==='s'&&f.h*view.s>40){const tx=de(f.w)+' × '+de(f.h),px=sx(X+c.b/2),py=sy(z0+f.z+f.h/2)+15;g.font='12.5px "IBM Plex Sans",system-ui,sans-serif';const tw=g.measureText(tx).width;if(tw>c.b*view.s-8)continue;g.fillStyle='#16191dcc';g.fillRect(px-tw/2-3,py-8,tw+6,16);T(tx,px,py,'#e8d5b0')}
-  X+=c.b})}
+  })}
 function hitAt(px,py){const k=K(),x=(px-view.ox)/view.s,z=(view.oy-py)/view.s,tol=6/view.s;
  const it=items(k).find(i=>x>=i.rect[0]-tol&&x<=i.rect[0]+i.rect[2]+tol&&z>=i.rect[1]-tol&&z<=i.rect[1]+i.rect[3]+tol);let ci=-1;k.cabs.forEach((c,i)=>{const X=cabX(k,i);if(x>=X&&x<=X+c.b&&z>=cz(k,c)&&z<=cz(k,c)+c.h)ci=i});
  return{it,ci,x,z,lx:ci>=0?x-cabX(k,ci):0,lz:ci>=0?z-cz(k,k.cabs[ci]):z}}
@@ -284,13 +289,15 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
  note=t=>`<p class="muted kpnote">${t}</p>`,
  sec=(id,title,sub,body)=>`<details class="kpsec" data-sec="${id}" ${openSec.has(id)?'open':''}><summary><b>${title}</b><span>${sub}</span></summary><div class="kpsecb">${body}</div></details>`,
  mats=MATS.map(m=>[m[0],m[0]?m[0]+' '+m[1]:m[1]]),frontTxt={n:'offen',l:'1 Tür',r:'1 Tür',2:'2 Türen',s:c.sn+' Schubkästen',ml:'Schubkasten + Tür',mr:'Schubkasten + Tür',m2:'Schubkasten + 2 Türen',k:'Klappe (Lift 90°)',f:(c.mw.length+1)+(c.mw.length?' Türen':' Tür')}[c.front];
- $('kpform').innerHTML=`<div class="kpcabs">${k.cabs.map((q,i)=>`<button class="kptab ${i===cur?'on':''}" data-kpcab="${i}" title="Korpus ${i+1} bearbeiten">${i+1}</button>`).join('')}<button class="kptab add" id="kc_add" title="Weiteren Korpus rechts daneben anlegen">+ Korpus</button></div>
+ $('kpform').innerHTML=`<div class="kpcabs">${k.cabs.map((q,i)=>`<button class="kptab ${i===cur?'on':''}" data-kpcab="${i}" title="Korpus ${i+1} bearbeiten">${i+1}</button>`).join('')}<button class="kptab add" id="kc_add" title="Weiteren Korpus rechts daneben anlegen">+ Korpus</button><button class="kptab add" id="kc_over" title="Hängeschrank genau über diesen Korpus setzen">+ Hängeschrank darüber</button></div>
  ${sec('cab','Korpus '+(cur+1),`${de(c.b)} × ${de(c.h)} × ${de(c.d)} · ${frontTxt}`,`
   <div class="pr"><label for="kc_typ">Schranktyp</label><select id="kc_typ">${(()=>{/* gewählten Typ weiter anzeigen, solange die Maße noch dazu passen */const ti=TYPEN.findIndex(t=>Object.entries(t[1]).every(([f,v])=>c[f]===v));return`<option value="">${ti<0?'– eigene Maße –':'– wählen –'}</option>`+TYPEN.map((t,i)=>`<option value="${i}"${i===ti?' selected':''}>${t[0]}</option>`).join('')})()}</select></div>
   ${F_CAB.map(([f,l])=>inp('kc_'+f,l+' mm',c[f])).join('')}
   ${sel('kc_front','Front',c.front,[['n','Offen (keine Front)'],['l','1 Tür, Band links'],['r','1 Tür, Band rechts'],['2','2 Türen'],['s','Schubkästen (Blum TANDEM)'],['ml','Schubkasten oben + Tür links'],['mr','Schubkasten oben + Tür rechts'],['m2','Schubkasten oben + 2 Türen'],['f','Eine Tür je Fach (z. B. 3 Türen bei 2 Mittelwänden)'],['k','Klappe nach oben (Hettich Lift 90°)']])}
   ${c.front[0]==='m'?inp('kc_sfh','Höhe Schubkastenfront',c.sfh):''}${c.front==='s'?inp('kc_sn','Schubkästen',c.sn)+tandemInfo(c,k):''}
+  ${c.front==='f'?fronts(c,k).map((f,i)=>sel('kc_fs'+i,'Tür '+(i+1)+' Band',f.side,[['l','links'],['r','rechts']])).join(''):''}
   ${inp('kc_zo','Unterkante über Boden',c.zo)}${note('0 = steht auf dem Boden bzw. Sockel. Für Hängeschränke die Höhe eintragen.')}
+  ${sel('kc_lage','Lage',c.ox!=null?'frei':'reihe',[['reihe','In der Reihe (rechts neben dem vorigen)'],['frei','Frei – z. B. über einem Unterschrank']])}${c.ox!=null?inp('kc_ox','Abstand von links',c.ox):''}
   <button class="btn kpdel" id="kc_del" ${k.cabs.length<2?'disabled':''}>Diesen Korpus löschen</button>`)}
  ${c.front==='s'?'':sec('in','Innenaufteilung',`${c.mw.length} Wände · ${c.fb.length+c.eb.length} Böden${c.ks.length?' · Stange':''}`,`
   ${inp('kc_nm','Mittelwände',c.nm)}${inp('kc_nf','Feste Böden je Fach',c.nf)}${inp('kc_ne','Einlegeböden je Fach',c.ne)}
@@ -316,10 +323,13 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
  const set=(obj,f,min,max,after)=>el=>{const v=val(el);if(v==null)return;if(v<min||v>max)msg(`Erlaubt sind ${de(min)} bis ${de(max)} – auf ${de(clampN(v,min,max))} gesetzt.`);A.commit(()=>{obj[f]=clampN(v,min,max);after&&after();tidy(k)})};
  on('kc_b',set(c,'b',150,3000,()=>scaleX(c,k)));on('kc_h',set(c,'h',150,3000));on('kc_d',set(c,'d',120,1200));
  on('kc_front',el=>{const had=c.mw.length;A.commit(()=>{c.front=el.value;tidy(k)});if(had&&!c.mw.length)msg('Bei Schubkasten-Fronten gibt es keine Mittelwände – sie wurden entfernt.')});on('kc_zo',set(c,'zo',0,2600));on('kc_sfh',set(c,'sfh',80,600));
+ on('kc_ox',set(c,'ox',0,20000));on('kc_lage',el=>A.commit(()=>{if(el.value==='frei')c.ox=cabX(k,cur);else delete c.ox}));
+ for(let i=0;i<7;i++)on('kc_fs'+i,el=>A.commit(()=>{const s=fronts(c,k).map(f=>f.side);s[i]=el.value;c.fs=s.join('')}));
+ $('kc_over').onclick=()=>{const top=cz(k,c)+c.h,n=newCab({b:c.b,h:720,d:320,front:'2',ox:cabX(k,cur),zo:top<=1000?Math.max(1400,top+500):top,eb:[{x:c.b/2,y:360}]});A.commit(()=>{k.cabs.splice(cur+1,0,n);tidy(k)});cur++;pick=null;refresh();msg('Hängeschrank über Korpus '+cur+' gesetzt – Höhe über Boden und Abstand von links kannst du ändern.')};
  on('kc_typ',el=>{const t=TYPEN[+el.value];if(!t)return;A.commit(()=>{Object.assign(c,t[1]);if(t[2])t[2](c,k);else spreadWalls(c,k);tidy(k)});pick=null});on('kc_sn',set(c,'sn',1,8));
  for(const f of['nm','nf','ne'])on('kc_'+f,el=>{const v=val(el);if(v==null)return;if(v!==Math.round(v))msg(`Nur ganze Zahlen – auf ${Math.round(v)} gerundet.`);if(f==='nm'&&v>6)msg('Höchstens 6 Mittelwände je Korpus.');else if(f!=='nm'&&v>12)msg('Höchstens 12 je Fach.');A.commit(()=>{c[f]=clampN(Math.round(v),0,f==='nm'?6:12);spread(c,k);tidy(k)});if(f==='nm'&&v>0&&v<=6&&c.mw.length<Math.round(v))msg(c.front[0]==='m'||c.front==='s'?'Bei Schubkasten-Fronten sind keine Mittelwände möglich.':`Nur ${c.mw.length} Mittelwände passen in diese Breite.`);pick=null});
  const sp=$('kc_spread');if(sp)sp.onclick=()=>{A.commit(()=>{spread(c,k);tidy(k)});pick=null;refresh()};
- $('kc_add').onclick=()=>{A.commit(()=>{k.cabs.splice(cur+1,0,JSON.parse(JSON.stringify(c)))});cur++;pick=null;refresh()};
+ $('kc_add').onclick=()=>{A.commit(()=>{const n=JSON.parse(JSON.stringify(c));if(c.ox!=null)n.ox=c.ox+c.b;/* freier Korpus: Kopie rechts daneben */k.cabs.splice(cur+1,0,n)});cur++;pick=null;refresh()};
  $('kc_del').onclick=()=>{if(k.cabs.length<2)return;A.commit(()=>{k.cabs.splice(cur,1)});cur=Math.max(0,cur-1);pick=null;refresh()};
  for(const[f,,min,max]of F_ROW)on('kr_'+f,set(k,f,min,max));on('kr_kb',set(k,'kb',0,5));on('kr_griff',el=>A.commit(()=>{k.griff=el.value}));on('kr_grA',set(k,'grA',32,800));on('kr_grR',set(k,'grR',15,300));on('kr_grO',set(k,'grO',15,600));for(const f of['matK','matF','matR'])on('kr_'+f,el=>A.commit(()=>{k[f]=el.value}));on('kr_svT',set(k,'svT',5,25));on('kr_svX',set(k,'svX',5,20));on('kr_svO',set(k,'svO',-10,10));for(const f of['nut','dub','sv','topf','sockel'])on('kr_'+f,el=>A.commit(()=>{k[f]=el.checked}));
  on('kr_lr',el=>A.commit(()=>{k.lr=el.value}));on('kr_btD',set(k,'btD',2,12));on('kr_btT',set(k,'btT',3,16));on('kr_btA',set(k,'btA',0,20));on('kr_sh',set(k,'sh',30,300));on('kr_sr',set(k,'sr',0,200));fillPick()}

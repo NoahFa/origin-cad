@@ -739,6 +739,22 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=await p.evaluate(()=>KORPUS.csv(';'));ok(/Beschlag;Stück;Hinweis/.test(r)&&/TANDEM/.test(r),'Beschläge auch in der CSV');
  await p.click('#dKpl [data-close]');await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Hängeschrank über Unterschrank, Bandseiten (v46)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.evaluate(()=>{const k=KORPUS.state;k.sockel=true;k.cabs[0].b=600;k.cabs.push(JSON.parse(JSON.stringify(k.cabs[0])));KORPUS.select(1);KORPUS.refresh()});
+ await p.click('#kc_over');
+ r=await p.evaluate(()=>{const k=KORPUS.state,ps=KORPUS.parts(),hs=k.cabs[2],sl=ps.filter(q=>q.name==='Seite links'&&q.ci===2)[0];return{n:k.cabs.length,ox:hs.ox,zo:hs.zo,d:hs.d,x:sl.o[0],z:sl.o[2],warn:(ps.warn||[]).join(),sock:ps.filter(q=>q.name==='Sockelblende vorn').map(q=>q.W).join()}});
+ ok(r.n===3&&r.ox===600&&r.x===600&&r.zo===1400&&r.z===1400&&r.d===320&&!r.warn&&r.sock==='1200','„+ Hängeschrank darüber“: sitzt bei 600 von links, 1400 über Boden, Sockel nur unter den Unterschränken',JSON.stringify(r));
+ r=await p.evaluate(()=>{const k=KORPUS.state;k.cabs[2].zo=500;KORPUS.refresh();return(KORPUS.parts().warn||[]).join()});ok(/überschneiden/.test(r),'Warnung, wenn sich Korpusse überschneiden',r);
+ r=await p.evaluate(()=>{const k=KORPUS.state;k.cabs[2].zo=1400;KORPUS.select(2);return document.getElementById('kc_lage').value+'/'+document.getElementById('kc_ox').value});ok(r==='frei/600','Lage „frei“ mit Abstand von links im Formular',r);
+ await p.selectOption('#kc_lage','reihe');r=await p.evaluate(()=>[KORPUS.state.cabs[2].ox,KORPUS.parts().filter(q=>q.name==='Seite links'&&q.ci===2)[0].o[0]].join());ok(r===',1200','Zurück in die Reihe: steht rechts daneben',r);
+ r=await p.evaluate(()=>{const s=JSON.stringify({korpus:KORPUS.state});const c=KORPUS.clean(JSON.parse(s).korpus);return c.cabs.length});ok(r===3,'Speichern/Laden mit Lage');
+ await p.evaluate(()=>{const k=KORPUS.state;k.cabs.splice(1);Object.assign(k.cabs[0],{b:1200,front:'f',mw:[400,800],nm:2});k.topf=true;KORPUS.select(0);KORPUS.refresh()});
+ await p.selectOption('#kc_fs1','l');
+ r=await p.evaluate(()=>{const ps=KORPUS.parts();return KORPUS.state.cabs[0].fs+' '+ps.filter(q=>/^Tür/.test(q.name)).map(q=>q.name.slice(4)).join(',')+' '+[...ps.hw].filter(([n])=>/Topfband/.test(n)).map(([n,o])=>o.n).join('/')});
+ ok(/^lll links,links,rechts/.test(r)||/^llr links,links,rechts/.test(r),'Bandseite der mittleren Tür wählbar',r);
+ ok((await clashes())===0,'Mittlere Tür mit Band links: keine Bohrungen treffen sich');
+ await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
