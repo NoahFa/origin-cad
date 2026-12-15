@@ -425,7 +425,7 @@ function nestOf(pieces,k){k=k||K();const groups=new Map(),uw=k.plL-2*k.rand,uh=k
  return{groups:out,misfit,plL:k.plL,plB:k.plB,rand:k.rand,gap:k.kerf}}
 function nestSVG(n,sh){const s=v=>Math.round(v*100)/100;let b=`<rect x="0" y="0" width="${n.plL}" height="${n.plB}" fill="#f4efe6" stroke="#333" stroke-width="3"/>`;
  for(const q of sh.parts){const x=n.rand+q.x,y=n.rand+q.y,fs=Math.max(n.plL/70,Math.min(46,q.h*0.32,q.w*0.11)),full=q.w*0.11>=n.plL/70&&q.h*0.32>=n.plL/70;b+=`<rect x="${s(x)}" y="${s(y)}" width="${s(q.w)}" height="${s(q.h)}" fill="#d9c29a" stroke="#222" stroke-width="2.5"/>`+
-   (full&&q.w>150&&q.h>44?`<text x="${s(x+q.w/2)}" y="${s(y+q.h/2+fs*0.35)}" font-size="${s(fs)}" text-anchor="middle" font-family="Arial,sans-serif" fill="#111">${q.nr} · ${de(q.w)} × ${de(q.h)}</text>`:`<text x="${s(x+q.w/2)}" y="${s(y+q.h/2+Math.min(fs,q.h*0.8)*0.35)}" font-size="${s(Math.min(fs,q.h*0.8))}" text-anchor="middle" font-family="Arial,sans-serif" fill="#111">${q.nr}</text>`)}
+   (full&&q.w>150&&q.h>44?`<text x="${s(x+q.w/2)}" y="${s(y+q.h/2+fs*0.35)}" font-size="${s(fs)}" text-anchor="middle" font-family="Arial,sans-serif" fill="#111">${q.nr} · ${de(Math.round(q.w*10)/10)} × ${de(Math.round(q.h*10)/10)}</text>`:`<text x="${s(x+q.w/2)}" y="${s(y+q.h/2+Math.min(fs,q.h*0.8)*0.35)}" font-size="${s(Math.min(fs,q.h*0.8))}" text-anchor="middle" font-family="Arial,sans-serif" fill="#111">${q.nr}</text>`)}
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${n.plL+8} ${n.plB+8}" style="width:100%;height:auto;display:block">${b}</svg>`}
 function nestHTML(){return nestHTMLOf(nest(K()))}
 /* ganze Platte als Zeichnung: Plattenumriss (Hilfslinie) + alle Teile mit Bohrungen an ihrer Stelle, ggf. um 90° gedreht */
