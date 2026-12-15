@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Origin CAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=52">
-<link rel="icon" href="icon.svg?v=52" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=52">
+<link rel="manifest" href="manifest.webmanifest?v=53">
+<link rel="icon" href="icon.svg?v=53" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=53">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 /* Schrift IBM Plex liegt im Projekt (SIL Open Font License, fonts/OFL.txt) – nichts wird von fremden Servern geladen */
@@ -174,8 +174,10 @@ button,input,select{font:inherit;color:inherit}
 .kpsec{border:1px solid var(--line);border-radius:8px;background:var(--chrome);margin-bottom:8px;overflow:hidden}
 .kpsec summary{list-style:none;cursor:pointer;padding:9px 12px;display:flex;flex-direction:column;gap:1px;position:relative}.kpsec summary::-webkit-details-marker{display:none}
 .kpsec summary b{font-size:13.5px;font-weight:600}.kpsec summary span{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px}
-.kpsec summary::after{content:"";position:absolute;right:13px;top:15px;width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);transition:transform .15s}.kpsec[open] summary::after{transform:rotate(225deg);top:18px}
-.kpsec[open] summary{border-bottom:1px solid var(--line)}.kpsec[open] summary span{display:none}
+.kpsec summary::after{content:"";position:absolute;right:13px;top:15px;width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);transition:transform .15s}.kpsec[open]>summary::after{transform:rotate(225deg);top:18px}
+.kpsec[open]>summary{border-bottom:1px solid var(--line)}.kpsec[open]>summary span{display:none}
+#kplM td,#kplM th{white-space:nowrap}.kpwarn{margin:8px 0;padding:8px 10px;border:1px solid #b8860b;border-radius:6px;background:rgba(255,176,32,.1);color:var(--ink,inherit);font-size:13px;line-height:1.4}.kpwarn div+div{margin-top:4px}
+.kpnset select{margin-left:6px;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--chrome);color:inherit;font:inherit;min-height:30px}
 .kpsecb{padding:10px 12px 12px;background:var(--panel)}.kpsecb .pr input,.kpsecb .pr select{background:var(--chrome)}
 .kpnote{margin:2px 0 8px!important;font-size:12.5px!important}.kpdel{width:100%;margin-top:4px;color:var(--mut)}.kpdel:disabled{display:none}
 .kpside .pr{grid-template-columns:minmax(0,1fr) 96px}.kpside .pr:has(select){grid-template-columns:86px minmax(0,1fr)}
@@ -490,7 +492,7 @@ button,input,select{font:inherit;color:inherit}
 <div class="dlg" id="dKpl" style="z-index:45"><div class="box" style="max-width:900px">
  <h3>Stückliste</h3>
  <p class="muted">Gleiche Teile sind zusammengefasst. „SVG“ speichert das Teil mit allen Bohrungen direkt für die Origin. Bohrungen in den Stirnkanten (Dübel) kann die Origin nicht flach fräsen – sie sind als blaue Striche angezeichnet. Schubkästen sind für Blum TANDEM gerechnet; die Hakenbohrung Ø6 hinten ist nur angezeichnet – Lage mit der Blum-Lehre prüfen.</p>
- <div class="tblwrap"><table id="kplT"></table></div><p class="muted" id="kplsum"></p>
+ <div class="kpwarn" id="kplW" hidden></div><div class="tblwrap"><table id="kplT"></table></div><p class="muted" id="kplsum"></p>
  <h3 style="margin:14px 0 6px;font-size:15px">Material</h3><div class="tblwrap"><table id="kplM"></table></div>
  <h3 style="margin:14px 0 6px;font-size:15px">Beschläge</h3><div class="tblwrap"><table id="kplH"></table></div><p class="muted">Stückzahlen aus dem Plan gezählt – Schrauben, Rückwandnägel und Sockelfüße sind nicht dabei.</p>
  <div class="row"><button class="btn" data-kpl="print">Drucken</button><button class="btn" data-kpl="csv">Als Tabelle (CSV)</button><button class="btn" data-kpl="cut">Für CutList Optimizer</button><button class="btn" data-kpl="draw" title="Alle Teile mit Bohrungen ins Zeichenprogramm legen">In die Zeichnung</button><button class="btn pri" data-close>Schließen</button></div>
@@ -530,14 +532,14 @@ button,input,select{font:inherit;color:inherit}
  <div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn" id="newSave">Vorher speichern</button><button class="btn pri" id="newB">Leeren</button></div>
 </div></div>
 
-<script src="vendor/clipper.js?v=52"></script>
-<script src="font.js?v=52"></script>
-<script src="vendor/earcut.min.js?v=52"></script>
-<script src="view3d.js?v=52"></script>
-<script src="cad.js?v=52"></script>
-<script src="korpus.js?v=52"></script>
-<script src="csg.js?v=52"></script>
-<script src="raum.js?v=52"></script>
-<script src="start.js?v=52"></script>
+<script src="vendor/clipper.js?v=53"></script>
+<script src="font.js?v=53"></script>
+<script src="vendor/earcut.min.js?v=53"></script>
+<script src="view3d.js?v=53"></script>
+<script src="cad.js?v=53"></script>
+<script src="korpus.js?v=53"></script>
+<script src="csg.js?v=53"></script>
+<script src="raum.js?v=53"></script>
+<script src="start.js?v=53"></script>
 </body>
 </html>

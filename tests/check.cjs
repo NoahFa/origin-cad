@@ -816,6 +816,22 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  await p.selectOption('#kn_O','s');r=await p.evaluate(()=>[KORPUS.nest().origin,document.querySelectorAll('[data-kpnsvg]').length].join());ok(r==='false,0','Säge-Aufteilung ohne Origin-Knöpfe',r);
  await p.keyboard.press('Escape');await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Prüfbericht-Fehler (v53)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.evaluate(()=>{const c=KORPUS.state.cabs[0];Object.assign(c,{b:800,h:1200,d:600,hh:800,mw:[400],nm:1,eb:[],fb:[]});KORPUS.refresh()});
+ r=await p.evaluate(()=>{const ps=KORPUS.parts(),de=ps.find(q=>/^Deckel/.test(q.name)),mw=ps.find(q=>q.name==='Mittelwand'),rw=ps.find(q=>q.name==='Rückwand');
+  const W=(p,x,y,z)=>{const n=[p.u[1]*p.v[2]-p.u[2]*p.v[1],p.u[2]*p.v[0]-p.u[0]*p.v[2],p.u[0]*p.v[1]-p.u[1]*p.v[0]];return[0,1,2].map(i=>p.o[i]+p.u[i]*x+p.v[i]*y+n[i]*z)};
+  const hy=de.holes.filter(h=>h.d===8).map(h=>W(de,h.x,h.y,de.T)[1]).sort((a,b)=>a-b),my=mw.holes.length?null:null,ty=mw.ticks.filter(q=>q.e==='t').map(q=>W(mw,q.x,q.y,0)[1]).sort((a,b)=>a-b);
+  const g=de.grooves[0],gy=[W(de,0,g.y,de.T)[1],W(de,0,g.y+g.h,de.T)[1]].sort((a,b)=>a-b),ry=[rw.o[1]-rw.T,rw.o[1]];
+  return{hy:hy.map(v=>Math.round(v)).join(),ty:ty.map(v=>Math.round(v)).join(),gy:gy.map(v=>Math.round(v*10)/10).join(),ry:ry.join()}});
+ ok(r.hy===r.ty&&r.gy===r.ry,'Schräger Deckel: Dübel treffen die Mittelwand, Nut trifft die Rückwand (von unten gemessen)',JSON.stringify(r));
+ r=await p.evaluate(()=>{const c=KORPUS.state.cabs[0];Object.assign(c,{b:900,h:720,d:560,mw:[450],front:'f',fs:'rl'});delete c.hh;KORPUS.refresh();return 0});ok((await clashes())===0,'Zwei Türen mit Band an derselben Mittelwand: Montageplatten versetzt, nichts trifft sich');
+ r=await p.evaluate(()=>{const k=KORPUS.state;k.ap=true;k.sockel=true;k.cabs=[k.cabs[0]];Object.assign(k.cabs[0],{b:600,front:'2',mw:[],nm:0,fs:undefined});delete k.cabs[0].fs;k.cabs.push(JSON.parse(JSON.stringify(k.cabs[0])),JSON.parse(JSON.stringify(k.cabs[0])));KORPUS.select(0);return 0});
+ await p.click('#kc_over');r=await p.evaluate(()=>{const ps=KORPUS.parts();return[KORPUS.state.cabs.length,KORPUS.state.cabs[3].ox,ps.filter(q=>q.name==='Arbeitsplatte').map(q=>q.W).join('+'),[...ps.hw].some(([n])=>/Arbeitsplatte/.test(n))].join()});
+ ok(r==='4,0,1800,false','Hängeschrank kommt ans Ende der Liste, Arbeitsplatte bleibt 1800 am Stück, nicht bei den Beschlägen',r);
+ r=await p.evaluate(()=>{const k=KORPUS.state;k.cabs[3].zo=0;KORPUS.refresh();return KORPUS.parts().find(q=>q.name==='Seite links'&&q.ci===3).o[2]});ok(r===0,'Frei gesetzter stehender Korpus steht auf dem Boden (kein Sockel)',String(r));
+ r=await p.evaluate(()=>document.getElementById('kpwarn').hidden?'':document.getElementById('kpwarn').textContent);ok(/überschneiden/.test(r),'Warnungen bleiben im Formular sichtbar',r);
+ await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
