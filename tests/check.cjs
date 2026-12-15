@@ -832,6 +832,17 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=await p.evaluate(()=>document.getElementById('kpwarn').hidden?'':document.getElementById('kpwarn').textContent);ok(/überschneiden/.test(r),'Warnungen bleiben im Formular sichtbar',r);
  await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Einsenken im 3D-Modus (v54)');
+ await fresh();await p.click('.mbtn[data-a="raum"]');
+ r=await p.evaluate(()=>{const st=RAUM.state;st.bodies=[{id:1,name:'Quader',kind:'box',L:600,B:400,H:19,o:[0,0,0],u:[1,0,0],v:[0,1,0],mat:''},{id:2,name:'Kreisfläche',kind:'cyl',L:35,B:35,H:0,o:[100,100,19],u:[1,0,0],v:[0,1,0],mat:''}];RAUM.refresh&&RAUM.refresh();
+  RAUM._push(2,{i:2,sign:1},-13);const b=st.bodies;return{n:b.length,cuts:b[0].cuts&&b[0].cuts.length,d:b[0].cuts&&b[0].cuts[0].d,kind:b[0].kind}});
+ ok(r.n===1&&r.cuts===1&&r.d===13&&r.kind==='box','Kreis auf dem Quader 13 mm hineindrücken = Tasche Ø35 (Quader bleibt änderbar)',JSON.stringify(r));
+ r=await p.evaluate(()=>{const st=RAUM.state;st.bodies.push({id:3,name:'Fläche',kind:'plane',L:50,B:19,H:0,o:[0,0,0],u:[1,0,0],v:[0,0,1],mat:''});RAUM._push(3,{i:1,sign:-1},-30);return{n:st.bodies.length,kind:st.bodies[0].kind}});
+ ok(r.n===1&&r.kind==='mesh','Rechteck an der Vorderkante hineindrücken = abgezogen (Boolesch)',JSON.stringify(r));
+ r=await p.evaluate(()=>{const st=RAUM.state;st.bodies=[{id:1,name:'Quader',kind:'box',L:600,B:400,H:19,o:[0,0,0],u:[1,0,0],v:[0,1,0],mat:''},{id:2,name:'Fläche',kind:'plane',L:100,B:100,H:0,o:[700,0,0],u:[1,0,0],v:[0,1,0],mat:''}];RAUM._push(2,{i:2,sign:1},20);return st.bodies.length});
+ ok(r===2,'Fläche neben dem Körper hochziehen bleibt ein eigener Körper',String(r));
+ await p.click('[data-rm="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));

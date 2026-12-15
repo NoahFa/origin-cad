@@ -293,7 +293,19 @@ function commitMove(e){const o=op;op=null;lock=null;const b=body(o.id);if(!b)ret
  refresh(true);status()}
 /* Drücken/Ziehen */
 function pushTo(d){const b=body(op.id);if(!b)return;for(const k of Object.keys(b))delete b[k];Object.assign(b,JSON.parse(op.orig));const err=resize(b,op.face,d);if(err){status(err);return}op.d=d;setVcb(de(d));show();fillSel()}
-function commitPush(){const o=op;op=null;const b=body(o.id);if(!b)return;const neu=JSON.stringify(b);for(const k of Object.keys(b))delete b[k];Object.assign(b,JSON.parse(o.orig));if(neu!==o.orig){A.commit(()=>{for(const k of Object.keys(b))delete b[k];Object.assign(b,JSON.parse(neu))});lastPush={id:o.id,face:o.face,orig:o.orig,neu,chg:A.chg}}hover=null;refresh(true);status()}
+/* Einsenken wie in SketchUp: eine Fläche, die auf einem Körper gezeichnet und in ihn hineingedrückt wurde, wird zur Tasche bzw. zum Loch.
+   Gerader Quader/Formteil und Druck von oben: als Frästiefe (bleibt änderbar); sonst Boolesch abziehen. */
+function sinkHost(nb,orig){if(!(orig.H<=1e-9)||!['plane','cyl'].includes(orig.kind))return null;const m=box(nb),e=0.05;
+ return R().bodies.find(h=>{if(h.id===nb.id||h.kind==='plane'||h.H<=1e-9)return false;const q=box(h);for(let i=0;i<3;i++)if(m[i]<q[i]-e||m[i+3]>q[i+3]+e)return false;/* ganz im Körper */
+  const on=[0,1,2].some(i=>Math.abs(m[i]-q[i])<e&&Math.abs(box(orig)[i]-q[i])<e||Math.abs(m[i+3]-q[i+3])<e&&Math.abs(box(orig)[i+3]-q[i+3])<e);return on})||null}
+function commitPush(){const o=op;op=null;const b=body(o.id);if(!b)return;const neu=JSON.stringify(b);for(const k of Object.keys(b))delete b[k];Object.assign(b,JSON.parse(o.orig));
+ {const nb=JSON.parse(neu),orig=JSON.parse(o.orig),h=neu!==o.orig?sinkHost(nb,orig):null;if(h){const m=box(nb),q=box(h),depth=num(m[5]-m[2]);
+  if((h.kind==='box'||h.kind==='ext')&&isFlat(h)&&!h.rnd&&isFlat(nb)&&Math.abs(m[5]-q[5])<0.05&&Math.abs(box(orig)[5]-q[5])<0.05){/* von oben: Frästiefe am Körper */
+   const x0=nb.o[0]-h.o[0],y0=nb.o[1]-h.o[1],outer=nb.kind==='cyl'?circle(x0+nb.L/2,y0+nb.B/2,nb.L/2,64).map(p=>p.map(num)):[[x0,y0],[x0+nb.L,y0],[x0+nb.L,y0+nb.B],[x0,y0+nb.B]].map(p=>p.map(num));
+   A.commit(()=>{h.cuts=[...(h.cuts||[]),{d:Math.min(h.H,depth),g:0,polys:[{outer,holes:[]}]}];const r=R();r.bodies=r.bodies.filter(x=>x.id!==b.id)});selId=h.id;lastPush=null;hover=null;refresh();status(`${depth>=h.H-0.01?'Loch durch':'Tasche '+de(depth)+' mm tief'} in „${h.name}“ – Rückgängig mit Strg+Z, „Fräsungen entfernen“ macht ihn wieder glatt.`);return}
+  /* andere Fläche oder gedrehter Körper: abziehen */
+  A.commit(()=>{for(const k of Object.keys(b))delete b[k];Object.assign(b,nb)});hover=null;op={t:'bool',a:h.id,mode:'subtract'};doBool(b.id);return}}
+ if(neu!==o.orig){A.commit(()=>{for(const k of Object.keys(b))delete b[k];Object.assign(b,JSON.parse(neu))});lastPush={id:o.id,face:o.face,orig:o.orig,neu,chg:A.chg}}hover=null;refresh(true);status()}
 /* Rechteck / Kreis fertigstellen */
 function finishRect(){const q=rectOf(op.p0,op.p1,op.n);if(q.L<1||q.B<1){status('Das Rechteck ist zu klein – gegenüberliegende Ecke weiter weg setzen.');return}const f=op.face;op=null;infer=null;let b;A.commit(()=>{b=newBody({name:'Fläche',kind:'plane',L:q.L,B:q.B,H:0,o:q.o,u:q.u,v:q.v})});selId=b.id;refresh();status('Rechteck gezeichnet. Mit Drücken/Ziehen (P) hochziehen.')}
 function finishCirc(){if(!(op.r>=1)){status('Der Kreis ist zu klein.');return}const[u,v]=UV[op.face.i+','+op.face.sign],r=op.r,o=sub(sub(op.c,mul(u,r)),mul(v,r)).map(num);op=null;infer=null;let b;A.commit(()=>{b=newBody({name:'Kreisfläche',kind:'cyl',L:num(2*r),B:num(2*r),H:0,o,u,v})});selId=b.id;refresh();status('Kreis gezeichnet. Mit Drücken/Ziehen (P) hochziehen.')}
@@ -473,6 +485,6 @@ function key(e){const t=e.target,inField=t&&t.closest&&t.closest('#rm,#dRml')&&(
  const b=body(selId);if(!b)return;
  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSel();return}
  const st=e.shiftKey?10:1,mv={ArrowLeft:[-st,0,0],ArrowRight:[st,0,0],ArrowUp:[0,st,0],ArrowDown:[0,-st,0],PageUp:[0,0,st],PageDown:[0,0,-st]}[e.key];if(mv&&tool==='sel'){e.preventDefault();A.commit(()=>moveBy(b,mv));refresh(true)}}
-return{mirrorSel,setMirCopy:v=>{mirCopy=!!v},cutFromDrawing,splitSel,startBool,doBool,worldTris,addSTL,clean,addPrim,setTool,resize,vcbEnter,get tool(){return tool},get op(){return op},get tapeRes(){return tapeRes},pickPoint,open,close,isOpen,key,refresh,list,nest,box,get state(){return R()},get sel(){return selId},select:id=>{selId=id;refresh(true)},addBox,addFromDrawing,addFromKorpus,rotate:(id,ax)=>{A.commit(()=>rotate(body(id),ax));refresh(true)},get viewer(){return V},hooks}})();
+return{_push:(id,face,d)=>{const b=body(id);if(!b)return;op={t:'push',id,face,orig:JSON.stringify(b),d:0};pushTo(d);commitPush()},mirrorSel,setMirCopy:v=>{mirCopy=!!v},cutFromDrawing,splitSel,startBool,doBool,worldTris,addSTL,clean,addPrim,setTool,resize,vcbEnter,get tool(){return tool},get op(){return op},get tapeRes(){return tapeRes},pickPoint,open,close,isOpen,key,refresh,list,nest,box,get state(){return R()},get sel(){return selId},select:id=>{selId=id;refresh(true)},addBox,addFromDrawing,addFromKorpus,rotate:(id,ax)=>{A.commit(()=>rotate(body(id),ax));refresh(true)},get viewer(){return V},hooks}})();
 /* wiederhergestelltes 3D-Modell aus dem Browserspeicher prüfen */
 {const s=window.__cad.S;if(s.raum)s.raum=window.RAUM.clean(s.raum)||undefined}
