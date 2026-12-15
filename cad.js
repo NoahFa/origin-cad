@@ -377,7 +377,7 @@ const CMDS={
  VO:{n:'Vorlage einfügen',g:'F',i:'M5 4h10l4 4v12H5zM15 4v4h4M9 13h6M12 10v6',now:()=>openTpls()},
  EX:{less:1,n:'SVG für Origin',g:'F',i:'M12 4v11M8 11l4 4 4-4M5 19h14',now:()=>openExport()},
  DD:{less:1,n:'3D-Vorschau',g:'F',i:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12L4 7.5M12 12v9',now:()=>open3D()},
- PR:{n:'Drucken / PDF',now:()=>printDrawing()},
+ PR:{n:'Drucken / PDF',now:()=>openPrint()},
  ZA:{n:'Zoom alles',now:()=>zoomAll()},
 };
 const ALIAS={ANLEGEN:'AN',AUSRICHTEN:'AN',ALIGN:'AN',KETTENMASS:'BK',KETTE:'BK',RADIUS:'BR',DURCHMESSER:'BR',DRUCKEN:'PR','3D':'DD',ANSICHT3D:'DD',HILFSLINIE:'HL',XL:'HL',XLINE:'HL',SKALIEREN:'SK',SC:'SK',VORLAGE:'VO',EXPORT:'EX',SVG:'EX',VERBINDEN:'VB',VEREINIGEN:'VE',ABZIEHEN:'AB',SCHNITTMENGE:'SM',BOHRBILD:'BB',BOHREN:'BB',TEXT:'TX',GRAVUR:'TX',JOIN:'VB',UNION:'VE',SUBTRACT:'AB',
@@ -707,6 +707,7 @@ window.addEventListener('keydown',e=>{if(window.RAUM&&window.RAUM.isOpen()){wind
  if(e.ctrlKey||e.metaKey){const k=e.key.toLowerCase(),K=(e.code||'').startsWith('Key')?e.code.slice(3):k.toUpperCase();
   if(!e.altKey&&!e.shiftKey){
    if(K==='O'){e.preventDefault();act('oeffnen');return}
+   if(K==='P'){e.preventDefault();openPrint();return}
    if(e.key==='0'){e.preventDefault();zoomAll();return}
    if(CTRL[K]&&!(inp.value&&'CVX'.includes(K))){e.preventDefault();inp.value='';run(CTRL[K]);return}}
   if(k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(k==='y'){e.preventDefault();redo()}else if(k==='s'){e.preventDefault();e.shiftKey?saveAs():saveFile()}else if(k==='a'&&!inp.value){e.preventDefault();act('alle')}return}
@@ -1032,13 +1033,13 @@ function addEnts(list,defLy,keepSrc){const made=[],names=new Set(S.layers.map(l=
 let fileMode='open';
 /* ---------- ZIP lesen (gespeichert oder „deflate“, ohne Zusatzbibliothek) ---------- */
 async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let eo=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--)if(dv.getUint32(i,true)===0x06054b50){eo=i;break}
- if(eo<0)throw new Error('Das ist keine lesbare ZIP-Datei.');const n=dv.getUint16(eo+10,true);let p=dv.getUint32(eo+16,true);const out=[];let total=0;
+ if(eo<0)throw new Error('Das ist keine lesbare ZIP-Datei.');const n=dv.getUint16(eo+10,true);let p=dv.getUint32(eo+16,true);const out=[],seen=new Set();let total=0;
  for(let k=0;k<n&&k<200;k++){if(p+46>buf.byteLength||dv.getUint32(p,true)!==0x02014b50)break;const flag=dv.getUint16(p+8,true),meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),usz=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
   const name=new TextDecoder(flag&0x800?'utf-8':'utf-8').decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
   const base=name.split('/').pop();if(!base||name.endsWith('/')||/(^|\/)__MACOSX\//.test(name)||base.startsWith('.')||!/\.(svg|dxf|json)$/i.test(base))continue;
-  if(usz>20e6||(total+=usz)>60e6){log(`${base}: zu groß – übersprungen.`,'e');continue}
-  if(dv.getUint32(lo,true)!==0x04034b50)continue;const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csz);let data;
-  if(meth===0)data=raw;else if(meth===8&&typeof DecompressionStream==='function'){/* stückweise entpacken und mitzählen – die Größenangabe in der ZIP kann falsch sein (ZIP-Bombe) */const rd=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let got=0,big=false;
+  if(seen.has(lo)||lo+30>buf.byteLength||dv.getUint32(lo,true)!==0x04034b50)continue;seen.add(lo);
+  if(usz>20e6||total+usz>60e6){log(`${base}: zu groß – übersprungen.`,'e');continue}total+=usz;const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csz);let data;
+  if(meth===0){/* ungepackt: echte Länge zählen, nicht die Angabe in der ZIP */if(raw.length>20e6||total-usz+raw.length>60e6){log(`${base}: zu groß – übersprungen.`,'e');total-=usz;continue}total+=raw.length-usz;data=raw}else if(meth===8&&typeof DecompressionStream==='function'){/* stückweise entpacken und mitzählen – die Größenangabe in der ZIP kann falsch sein (ZIP-Bombe) */const rd=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let got=0,big=false;
    for(;;){const{done,value}=await rd.read();if(done)break;got+=value.length;if(got>20e6||total-usz+got>60e6){big=true;try{await rd.cancel()}catch(e){}break}parts.push(value)}
    if(big){log(`${base}: zu groß – übersprungen.`,'e');total-=usz;continue}total+=got-usz;data=new Uint8Array(got);let off=0;for(const q of parts){data.set(q,off);off+=q.length}}
   else{log(`${base}: diese ZIP-Art kann der Browser nicht entpacken – bitte die Datei einzeln öffnen.`,'e');continue}
@@ -1110,7 +1111,7 @@ $('tplSaveF').addEventListener('submit',e=>{e.preventDefault();const n=$('tplNam
  const u=userTpls().filter(t=>t.n!==n);u.unshift({n,d:`${es.length} Objekte`,ents:es.map(({id,...r})=>clone(r))});if(setUserTpls(u)){$('dTplSave').classList.remove('open');log(`Vorlage „${n}“ gespeichert. Einfügen mit VO.`,'ok')}});
 
 /* ---------- Drucken / PDF ---------- */
-function buildPrintSVG(){const es=S.ents.filter(e=>vis(e)&&e.t!=='xline'),b=bbox(es);if(!b)return null;const w0=b[2]-b[0],h0=b[3]-b[1],mg=Math.max(w0,h0)*0.06+5,x0=b[0]-mg,y1=b[3]+mg,W=w0+2*mg,H=h0+2*mg,fs=Math.max(W,H)/75,n=v=>fmt(v,3);
+function buildPrintSVG(){const es=S.ents.filter(e=>vis(e)&&e.t!=='xline'),b=bbox(es);if(!b)return null;const w0=b[2]-b[0],h0=b[3]-b[1],bt=bbox(es.filter(e=>e.t!=='dim'))||b,tw=bt[2]-bt[0],th=bt[3]-bt[1],mg=Math.max(w0,h0)*0.06+5,x0=b[0]-mg,y1=b[3]+mg,W=w0+2*mg,H=h0+2*mg,fs=Math.max(W,H)/75,n=v=>fmt(v,3);
  const pt=p=>n(p[0]-x0)+' '+n(y1-p[1]);let body='';
  const d=e=>segsOf(e).map(sp=>'M'+pt(sp.s)+sp.segs.map(s=>s.r?`A${n(s.r)} ${n(s.r)} 0 ${s.big?1:0} ${s.ccw?0:1} ${pt(s.p)}`:'L'+pt(s.p)).join('')+(sp.closed?'Z':'')).join('');
  for(const e of es){if(e.t==='dim'){const g=dimGeom(e),u=pol([0,0],1,g.th),t=mul(rotP(u,[0,0],Math.PI/4),fs*0.45);
@@ -1118,8 +1119,11 @@ function buildPrintSVG(){const es=S.ents.filter(e=>vis(e)&&e.t!=='xline'),b=bbox
    let th=-g.th;if(th>Math.PI/2+1e-6)th-=Math.PI;if(th<-Math.PI/2-1e-6)th+=Math.PI;
    body+=`<text font-size="${n(fs)}" text-anchor="middle" transform="translate(${n(g.m[0]-x0)} ${n(y1-g.m[1])}) rotate(${n(deg(th))})" y="${n(-fs*0.3)}">${esc((g.pre||'')+fmtDE(g.val))}</text>`;continue}
   const c=cutOf(e);body+=`<path class="${c.eff==='guide'?'gd':'ob'}" d="${d(e)}"/>`}
- return{svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(W)} ${n(H)}" style="width:100%;height:auto;max-height:100%"><style>path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}.ob{stroke:#000;stroke-width:1.3px}.gd{stroke:#2a5bd7;stroke-width:.8px;stroke-dasharray:6 3 1 3}.dm{stroke:#444;stroke-width:.7px}text{font-family:Arial,Helvetica,sans-serif;fill:#222}</style>${body}</svg>`,W,H,w0,h0}}
+ return{svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(W)} ${n(H)}" style="width:100%;height:auto;max-height:100%"><style>path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}.ob{stroke:#000;stroke-width:1.3px}.gd{stroke:#2a5bd7;stroke-width:.8px;stroke-dasharray:6 3 1 3}.dm{stroke:#444;stroke-width:.7px}text{font-family:Arial,Helvetica,sans-serif;fill:#222}</style>${body}</svg>`,W,H,w0,h0,tw,th}}
 /* Drucken ohne Pop-up-Fenster (geht auch am iPad und als App): Inhalt in #printArea, beim Drucken ist nur dieser sichtbar */
+/* Plankopf-Angaben für Stückliste, Zuschnittplan und 3D-Druck */
+function kopfP(){return(S.kopf&&S.kopf.p)||baseName()}
+function kopfLine(){const kf=S.kopf||{},t=[kf.k&&'Kunde / Bauvorhaben: '+kf.k,kf.m&&'Material: '+kf.m,kf.b,new Date().toLocaleDateString('de-DE')].filter(Boolean);return`<p style="margin:2px 0 8px;font-size:10pt;color:#333">${t.map(esc).join(' · ')}</p>`}
 function printPage(title,css,html){let a=$('printArea');if(!a){a=document.createElement('div');a.id='printArea';document.body.appendChild(a)}let st=$('printStyle');if(!st){st=document.createElement('style');st.id='printStyle';document.head.appendChild(st)}
  const scoped=css.replace(/(^|})\s*([^@{}][^{}]*)\{/g,(m,b,sel)=>b+[...new Set(sel.split(',').map(x=>{x=x.trim();return x==='body'||x==='html'?'#printArea':'#printArea '+x}))].join(',')+'{');
  st.textContent='@media screen{#printArea{display:none}}@media print{body>*:not(#printArea){display:none!important}html,body{background:#fff!important;height:auto!important;overflow:visible!important}#printArea{display:block;color:#000;background:#fff}#printArea th,#printArea td,#printArea h2,#printArea h4{color:#000}#printArea .muted{color:#555}}'+scoped;
@@ -1130,13 +1134,13 @@ function printFit(r,pap){/* nutzbare Fläche in mm (10 mm Rand, Plankopf ca. 24 
 function openPrint(){const r=buildPrintSVG();if(!r){log('Die Zeichnung ist leer.','e');return}const kf=S.kopf||{};$('prP').value=kf.p||baseName();$('prK').value=kf.k||'';$('prM').value=kf.m||'';$('prB').value=kf.b||'';updPrint();$('dPrint').classList.add('open')}
 function updPrint(){const r=buildPrintSVG();if(!r)return;const f=printFit(r,$('prPap').value),sel=$('prSc'),v=+sel.value;$('prHint').textContent=f.min?`Größter Maßstab, der auf ${$('prPap').value} passt: 1:${f.min}.`:`Die Zeichnung ist für feste Maßstäbe bis 1:50 zu groß – „an die Seite anpassen“ nehmen.`;if(v&&v<f.min||v&&!f.min)$('prHint').textContent+=` 1:${v} passt nicht – es wird 1:${f.min||'?'} bzw. angepasst gedruckt.`}
 ['prPap','prSc'].forEach(id=>$(id).addEventListener('change',updPrint));
-$('prOk').addEventListener('click',()=>{const kf={};for(const[f,id]of[['p','prP'],['k','prK'],['m','prM'],['b','prB']]){const v=$(id).value.trim().slice(0,120);if(v)kf[f]=v}
- if(JSON.stringify(kf)!==JSON.stringify(S.kopf||{})){pushUndo();if(Object.keys(kf).length)S.kopf=kf;else delete S.kopf;save()}$('dPrint').classList.remove('open');printDrawing({pap:$('prPap').value,sc:+$('prSc').value})});
+$('prOk').addEventListener('click',()=>{const kf={};for(const[f,id]of[['p','prP'],['k','prK'],['m','prM'],['b','prB']]){const v=$(id).value.trim().slice(0,120);if(v&&!(f==='p'&&v===baseName()))kf[f]=v}
+ /* Plankopf ist keine Zeichnungsänderung – nicht über Rückgängig; Projekt = Dateiname wird nicht festgeschrieben */if(JSON.stringify(kf)!==JSON.stringify(S.kopf||{})){if(Object.keys(kf).length)S.kopf=kf;else delete S.kopf;save()}$('dPrint').classList.remove('open');printDrawing({pap:$('prPap').value,sc:+$('prSc').value})});
 function printDrawing(o={}){const r=buildPrintSVG();if(!r){log('Die Zeichnung ist leer.','e');return}
  const pap=o.pap==='A3'?'A3':'A4',f=printFit(r,pap),land=f.land,heute=new Date().toLocaleDateString('de-DE'),kf=S.kopf||{};let sc=o.sc|0;if(sc&&(!f.min||sc<f.min))sc=f.min;/* zu großer Maßstab: nächster, der passt */
  if(sc)r.svg=r.svg.replace('style="width:100%;height:auto;max-height:100%"',`style="width:${fmt(r.W/sc,2)}mm;height:${fmt(r.H/sc,2)}mm"`);
  const cell=(l,v,w)=>`<td${w?` style="width:${w}"`:''}><small>${l}</small><br>${v?esc(v):'&nbsp;'}</td>`;
- const kopf=`<table class="pk"><tr>${cell('Projekt',kf.p||baseName(),'34%')}${cell('Kunde / Bauvorhaben',kf.k,'26%')}${cell('Material',kf.m,'20%')}${cell('Maßstab',sc?'1:'+sc:'angepasst','10%')}${cell('Datum',heute,'10%')}</tr><tr><td colspan="3"><small>Bemerkung</small><br>${kf.b?esc(kf.b):'&nbsp;'}</td><td colspan="2"><small>Größe</small><br>${fmtDE(r.w0)} × ${fmtDE(r.h0)} mm</td></tr></table>`;
+ const kopf=`<table class="pk"><tr>${cell('Projekt',kf.p||baseName(),'34%')}${cell('Kunde / Bauvorhaben',kf.k,'26%')}${cell('Material',kf.m,'20%')}${cell('Maßstab',sc?'1:'+sc:'angepasst','10%')}${cell('Datum',heute,'10%')}</tr><tr><td colspan="3"><small>Bemerkung</small><br>${kf.b?esc(kf.b):'&nbsp;'}</td><td colspan="2"><small>Größe</small><br>${fmtDE(r.tw)} × ${fmtDE(r.th)} mm</td></tr></table>`;
  printPage(kf.p||baseName(),`@page{size:${pap} ${land?'landscape':'portrait'};margin:10mm}html,body{height:100%;margin:0}body{font:10pt Arial,Helvetica,sans-serif;display:flex;flex-direction:column}.z{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.pk{width:100%;border-collapse:collapse;margin-top:3mm}.pk td{border:1px solid #000;padding:1mm 2mm;vertical-align:top;font-size:9.5pt}.pk small{font-size:7pt;color:#444}.ft{font-size:7pt;color:#444;text-align:right}${sc?'':`.z svg{max-height:${f.h}mm}`}`,`<div class="z">${r.svg}</div>${kopf}<div class="ft">Maße in mm${sc?'':' · an die Seite angepasst, nicht maßstäblich'} · Origin CAD</div>`);log('Druckansicht geöffnet – im Druckfenster „Als PDF speichern“ wählen, wenn du eine PDF willst.','ok')}
 
 /* Geschlossene Konturen als Flächen mit Löchern (für „hochziehen“ im 3D-Modus): gewählte oder alle sichtbaren */
@@ -1202,6 +1206,6 @@ log('Tipp: L + Enter für Linie, R für Rechteck, K für Kreis. F1 zeigt alle Be
 buildTools();updTools();updUndo();updDefs();updProps();updLayers();updPrompt();
 new ResizeObserver(()=>{const first=!W;resize();if(first)zoomAll()}).observe($('cvw'));
 if(matchMedia('(pointer:fine)').matches)inp.focus();
-window.__cad={unzip,loadMany,buildPrintSVG,kp:{printPage,clEx,clOffset,cutShapes,get chg(){return chg},get pristine(){return pristine},ev,xf,save:()=>saveFile(),saveAs:()=>saveAs(),help:t=>openHelp(t),contours,sectionsOf,commit:doCommit,undo,redo,addEnts,saveBlob,baseName,log,fmtDE,bbox,esc,cancel:()=>cancel(true),after:()=>{sel.clear();afterChange();zoomAll()},select:es=>{sel.clear();es.forEach(e=>sel.add(e.id));updProps();render()}},build3D,open3D,get curP(){return curP},setMouse:sp=>{mouse.sp=sp;mouse.in=true;computeSnap();render()},buildSVG,buildDXF,importSVG,importDXF,loadFile,exportList,fitArcs,userTpls,w2s,get S(){return S},run,onEnter,inp,adv,get REQ(){return REQ},sel,zoomAll,cutOf,camOf,act,tg,updProps,bbox,
+window.__cad={unzip,loadMany,buildPrintSVG,kp:{printPage,kopfP,kopfLine,clEx,clOffset,cutShapes,get chg(){return chg},get pristine(){return pristine},ev,xf,save:()=>saveFile(),saveAs:()=>saveAs(),help:t=>openHelp(t),contours,sectionsOf,commit:doCommit,undo,redo,addEnts,saveBlob,baseName,log,fmtDE,bbox,esc,cancel:()=>cancel(true),after:()=>{sel.clear();afterChange();zoomAll()},select:es=>{sel.clear();es.forEach(e=>sel.add(e.id));updProps();render()}},build3D,open3D,get curP(){return curP},setMouse:sp=>{mouse.sp=sp;mouse.in=true;computeSnap();render()},buildSVG,buildDXF,importSVG,importDXF,loadFile,exportList,fitArcs,userTpls,w2s,get S(){return S},run,onEnter,inp,adv,get REQ(){return REQ},sel,zoomAll,cutOf,camOf,act,tg,updProps,bbox,
  areaOf:(id,off)=>{const P=[ccw(toPaths(byId(id))[0].pts)];return(off?clOffset(P,off):P).reduce((s,q)=>s+area(q),0)}};
 }

@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Origin CAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=60">
-<link rel="icon" href="icon.svg?v=60" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=60">
+<link rel="manifest" href="manifest.webmanifest?v=61">
+<link rel="icon" href="icon.svg?v=61" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=61">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 /* Schrift IBM Plex liegt im Projekt (SIL Open Font License, fonts/OFL.txt) – nichts wird von fremden Servern geladen */
@@ -86,6 +86,8 @@ button,input,select{font:inherit;color:inherit}
 .pr select{text-align:left}
 .pr input[type=checkbox]{width:18px;height:18px;justify-self:start}
 .pr input[readonly]{opacity:.7}
+#dPrint input[type=text]{text-align:left}
+.kpnset label[hidden]{display:none}
 .btn{border:1px solid var(--line);background:var(--chrome);padding:6px 10px;border-radius:6px;cursor:pointer}
 .btn:hover{background:var(--hov)}
 .btn.sm{padding:3px 10px;font:500 12.5px "IBM Plex Sans",system-ui,sans-serif;white-space:nowrap}
@@ -162,7 +164,7 @@ button,input,select{font:inherit;color:inherit}
 #rmlBody table{border-collapse:collapse;width:100%;font-size:13.5px}#rmlBody h4{font-size:14px}
 @media(max-width:860px){.rm{grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 220px 34px;grid-template-areas:"bar bar" "tools main" "tray tray" "stat stat"}.rm .rmtray{border-left:0;border-top:1px solid var(--line)}#rmvcb{width:120px}}
 /* Korpusplaner */
-.kpnset{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:13px;color:var(--mut)}.kpnset input{width:72px;margin-left:6px;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--chrome);text-align:right}
+.kpnset{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:13px;color:var(--mut)}.kpnset input{width:72px;margin-left:6px;color:var(--ink);padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--chrome);text-align:right}
 #kpnBody h4{margin:16px 0 6px;font-size:14px}.kpsheet{margin-bottom:12px}
 .kp{position:fixed;inset:0;z-index:35;background:var(--chrome);display:none;grid-template-rows:auto minmax(0,1fr);grid-template-columns:300px minmax(0,1fr) minmax(0,1fr)}
 .kp.open{display:grid}
@@ -231,7 +233,7 @@ button,input,select{font:inherit;color:inherit}
 .tblwrap,#rmlBody{overflow-x:auto;max-width:100%}
 .v3views{display:flex;gap:8px}
 @media(max-width:1100px){.kpbar .ub span{display:none}}
-@media(max-width:600px){.ur{position:sticky;right:0;margin-left:auto;background:var(--panel)}#dKpl .row .btn,#dRml .row .btn{flex:1 1 45%}#dNew .row{flex-direction:column;align-items:stretch}.kpsheet{overflow-x:auto}.kpsheet svg{min-width:600px}}
+@media(max-width:600px){.ur{position:sticky;right:0;margin-left:auto;background:var(--panel)}#dKpl .row .btn,#dRml .row .btn{flex:1 1 45%}#dNew .row{flex-direction:column;align-items:stretch}.kpsheet svg{width:100%;height:auto}#kplT .xm{display:none}#kplM{white-space:normal}#kplM td,#kplM th{white-space:normal}}
 @media(max-height:520px) and (min-width:640px){.rm{grid-template-columns:46px minmax(0,1fr) 240px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar bar bar" "tools main tray" "stat stat stat"}.rm .rmtray{border-top:0;border-left:1px solid var(--line)}}
 @media(max-width:860px) and (max-height:520px) and (min-width:640px){.app{grid-template-columns:52px minmax(0,1fr) 230px;grid-template-rows:42px minmax(0,1fr) auto 32px;grid-template-areas:"menu menu menu" "tools cv side" "cmd cmd side" "stat stat stat"}.side{display:block;border-top:0;border-left:1px solid var(--line);overflow-y:auto}}
 @media(pointer:coarse){.stat .tg{min-height:30px;padding:4px 10px}.cl input{border-bottom:1px solid var(--line)}.ly{grid-template-columns:28px 30px minmax(0,1fr) 40px 40px}.ly input[type=radio]{margin:0}.ly input[type=color]{width:30px;height:30px}.dd>button,.mbtn,.ub{min-height:40px}.stat select,.stat input{min-height:30px}.kpview label{min-height:40px}.kpview input[type=checkbox]{width:22px;height:22px}}
@@ -259,10 +261,10 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:860px) and (min-width:700px) and (min-height:600px){.tools{grid-template-columns:42px 42px}.tools #bSel{width:86px}.app{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"menu menu" "tools cv" "tools cmd" "tools side" "stat stat"}}
 @media(max-width:860px) and (min-width:700px) and (min-height:900px){.app{grid-template-rows:42px minmax(0,1fr) auto 340px auto}.stat{flex-wrap:wrap;overflow:visible;padding:4px 8px;row-gap:4px}}
 @media(pointer:coarse){#cnt{display:none}#rmvcb{min-height:30px}.rmsw{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:620px){.kpnset label{display:flex;flex-direction:column;gap:3px}.kpnset input{margin-left:0;width:100%}.kpbar .btn{padding-left:8px;padding-right:8px}}
+@media(max-width:620px){.kpnset label{display:flex;flex-direction:column;gap:3px}.kpnset input,.kpnset select{margin-left:0;width:100%}.kpnset label:has(#kn_O){grid-column:1/-1}#rmstat{flex:1 1 100%}.kpbar .btn{padding-left:8px;padding-right:8px}}
 #rmlBody td{white-space:nowrap}
 .rmmir{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.rmmir>span{font-size:13px;color:var(--mut);width:100%}.rmmir label{font-size:13px;display:flex;gap:4px;align-items:center}
-.rmedges{display:flex;flex-wrap:wrap;gap:4px 12px;margin:-2px 0 8px;font-size:13px}.rmedges label{display:flex;gap:4px;align-items:center}@media(pointer:coarse){.rmedges input{width:22px;height:22px}}
+.rmedges{display:flex;flex-wrap:wrap;gap:4px 12px;margin:-2px 0 8px;font-size:13px}.rmedges label{display:flex;gap:4px;align-items:center}@media(pointer:coarse){.rmedges input{width:22px;height:22px}.rmax button{min-width:44px;min-height:44px}.rmmir input[type=checkbox]{width:22px;height:22px}}
 #kpnNote:empty{display:none}
 .unsaved{flex:none;background:#d43c22;color:#fff;border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600;margin-left:8px}.unsaved[hidden]{display:none}
 .v3bar [data-v3=close]{margin-left:auto}
@@ -379,7 +381,7 @@ button,input,select{font:inherit;color:inherit}
    <tr><td>Bemaßen</td><td><code>BM</code> waagrecht/senkrecht · <code>BA</code> schräg · <code>BK</code> Kettenmaß · <code>BR</code> Radius oder Durchmesser</td></tr>
    <tr><td>Speichern unter</td><td>Datei › „Speichern unter …“ (Strg+Shift+S): Ort und Namen wählen, z. B. Desktop. In Chrome/Edge schreibt „Speichern“ (Strg+S) danach direkt in dieselbe Datei. Safari/Firefox legen im Download-Ordner ab – im Fenster steht, wie der Browser jedes Mal nach dem Ort fragt.</td></tr>
    <tr><td>Fremde Dateien</td><td>Datei › Öffnen liest auch SVG und DXF – auch mehrere auf einmal oder als ZIP-Datei (jede Datei kommt auf eine eigene Ebene, nebeneinander); „Dazuladen“ fügt eine Datei ein. Eine Datei aufs Fenster ziehen: Ist das Fenster leer, wird sie geöffnet, sonst dazugeladen (nur die Zeichnung, nicht Korpusplaner/3D).</td></tr>
-   <tr><td>Drucken</td><td>Datei › „Drucken / PDF“: Zeichnung mit Bemaßung auf A4; im Druckfenster „Als PDF speichern“ wählen.</td></tr>
+   <tr><td>Drucken</td><td>Datei › „Drucken / PDF“ (<code>PR</code>, Strg+P): A4 oder A3, Maßstab (1:1 … 1:50 oder angepasst) und Plankopf (Projekt, Kunde, Material, Bemerkung). Der Plankopf steht auch auf Stückliste, Zuschnittplan und 3D-Druck. Im Druckfenster „Als PDF speichern“ wählen.</td></tr>
    <tr><td>Zwei Finger</td><td>auf dem iPad: auseinander/zusammen = Zoom, schieben = Ansicht verschieben</td></tr>
   </table>
  </section>
@@ -398,7 +400,10 @@ button,input,select{font:inherit;color:inherit}
    <tr><td>Anfangen</td><td>Oben „Korpusplaner“. Links Maße und Front eintragen, die Vorderansicht und das 3D-Bild laufen mit.</td></tr>
    <tr><td>Böden, Wände, Stange</td><td>Knöpfe über der Vorderansicht, dann ins Fach klicken. Ziehen = verschieben, anklicken + Entf = löschen.</td></tr>
    <tr><td>Mehrere Korpusse</td><td>Oben links „+ Korpus“; die Nummern wählen den Korpus. „Unterkante über Boden“ macht einen Hängeschrank.</td></tr>
-   <tr><td>Ergebnisse</td><td>„Stückliste“ (mit SVG je Teil, CSV, CutList Optimizer), „Zuschnittplan“, „In die Zeichnung“ (legt alle Teile ins Zeichenprogramm).</td></tr>
+   <tr><td>Ergebnisse</td><td>„Stückliste“ (mit SVG je Teil, Material, Beschläge, CSV, CutList Optimizer), „Zuschnittplan“, „In die Zeichnung“ (legt alle Teile ins Zeichenprogramm). Häkchen „Auseinander“ zeigt das 3D-Bild als Explosion.</td></tr>
+   <tr><td>Origin-Plattenaufteilung</td><td>Im Zuschnittplan „Aufteilen für: Shaper Origin“: Teile in Fertigmaß mit Abstand Fräser + 4 mm, je Platte „SVG für die Origin“ zum Ausfräsen direkt aus der Platte.</td></tr>
+   <tr><td>Küche</td><td>Abschnitt „Arbeitsplatte“: läuft über die Unterschränke (bis 1000 mm hoch), Ausschnitt für Spüle/Kochfeld beim jeweiligen Korpus. Schranktyp „Eckschrank (Blindecke)“ mit fester Blende. „+ Hängeschrank darüber“ setzt einen Oberschrank genau über den gewählten.</td></tr>
+   <tr><td>Sonderformen</td><td>Dachschräge: „Höhe hinten“ eintragen (leer = gerade). Seiten werden schräg geschnitten, der Deckel liegt schräg. Ausklinkung im Sockel (z. B. für Rohre) mittig unter dem Korpus.</td></tr>
    <tr><td>Tasten</td><td>Strg+Z/Y Rückgängig/Wiederholen · Strg+S Speichern · Entf oder ⌫ löscht das Gewählte · F1 diese Hilfe</td></tr>
      <tr><td>Mehrere Türen</td><td>Front „Eine Tür je Fach“: so viele Türen wie Fächer (z. B. 3 Türen bei 2 Mittelwänden), geteilt in der Mitte der Mittelwände. Die erste Tür hat das Band links, alle anderen rechts – die mittleren Türen sind an der Mittelwand angeschlagen (Topfbänder mit halber Kröpfung verwenden).</td></tr>
    <tr><td>Klappe nach oben</td><td>Front „Klappe nach oben (Hettich Lift 90°)“ oder Schranktyp „Oberschrank mit Klappe“. Gebohrt nach Hettich-Katalog: an beiden Seiten innen 3 Löcher Ø5 bei 37 mm von vorn, 23 / 87 / 119 mm unter dem Deckel; in der Klappe Schraubpunkte Ø4 (angezeichnet) bei A + 26,5 von der Seitenkante und B + 33 / B + 97 von der Oberkante; Topfbänder Ø35 oben (Hettich-Dübel 48/6), Montageplatten-Löcher im Deckel 37 mm hinter der Vorderkante. Warnung, wenn die Klappe nicht 300–1000 breit und 200–500 hoch ist, über 4,6 kg wiegt oder mehr als 16 mm über den Deckel steht.</td></tr>
@@ -408,19 +413,21 @@ button,input,select{font:inherit;color:inherit}
   <table><tr><th>Taste</th><th>Werkzeug (wie SketchUp)</th></tr>
    <tr><td>Leertaste</td><td>Auswählen – Körper ziehen = verschieben</td></tr>
    <tr><td>R · C</td><td>Rechteck · Kreis auf den Boden oder eine Fläche</td></tr>
-   <tr><td>P</td><td>Drücken/Ziehen: Fläche anklicken, Maß tippen, Enter. Rechteck/Kreis auf einem Körper hineindrücken = Tasche bzw. Loch</td></tr>
-   <tr><td>M</td><td>Verschieben (Pfeiltasten sperren die Richtung: → rot, ← grün, ↑ blau · Strg = Kopie)</td></tr>
-   <tr><td>Q</td><td>Drehen um 90° (Achse mit → ← ↑)</td></tr>
+   <tr><td>P</td><td>Drücken/Ziehen: Fläche anklicken, Maß tippen, Enter – die Zahl gilt in die Richtung, in die du gerade ziehst (Minus = hinein). Rechteck/Kreis auf einem Körper hineindrücken = Tasche; bis zur Unterseite oder weiter = Loch durch</td></tr>
+   <tr><td>M</td><td>Verschieben (Richtung sperren mit den Knöpfen X/Y/Z oder Pfeiltasten: → X rot, ← Y grün, ↑ Z blau · Strg = Kopie)</td></tr>
+   <tr><td>Q</td><td>Drehen um 90° (Achse mit den Knöpfen X/Y/Z oder → ← ↑)</td></tr>
    <tr><td>T · E · B</td><td>Maßband · Radiergummi · Farbeimer</td></tr>
    <tr><td>O · H · Shift+Z</td><td>Ansicht drehen · schieben · alles zeigen (mittlere Maustaste dreht, mit Shift schiebt)</td></tr>
    <tr><td>Maße</td><td>Zahlen einfach lostippen, sie landen unten rechts im Feld „Maße“; Enter übernimmt. Zwei Maße mit Strichpunkt: <code>600;400</code>.</td></tr>
    <tr><td>Einfügen</td><td>Rechts: Grundkörper, Kontur aus der Zeichnung hochziehen, Schrank aus dem Korpusplaner holen, „STL-Datei einfügen …“ (3D-Modell, z. B. aus einem anderen Programm; Maße in mm, bis 20 000 Dreiecke). Eine STL-Datei lässt sich auch aufs Fenster ziehen.</td></tr>
-   <tr><td>Ecken abrunden</td><td>Quader wählen, „Ecken abrunden, Radius“ (senkrechte Kanten, z. B. Tablett R60). Lässt sich mit „Kanten oben abrunden“ kombinieren.</td></tr>
+   <tr><td>Ecken abrunden</td><td>Quader wählen, „Ecken abrunden, Radius“ (senkrechte Kanten, z. B. Tablett R60). Lässt sich mit „Kanten abrunden“ kombinieren.</td></tr>
    <tr><td>Aus der Zeichnung fräsen</td><td>Teil wählen, unter „Objektinfo“ › „Aus der Zeichnung fräsen“. Im Zeichenprogramm den Umriss des Teils (gleiche Maße) und die Formen wählen: <b>Tasche</b> fräst geschlossene Konturen aus (z. B. Servierfläche 6 mm, Geflecht-Aussparung 8 mm), <b>Gravur</b> fräst Linien als Nut (Breite wählbar, Tiefe ab der Fläche, auf der sie liegt). „Fräsungen entfernen“ macht das Teil wieder glatt. Danach eine Kontur hochziehen, während das Teil gewählt ist: Sie liegt genau an ihrer Stelle, in einer Tasche auf deren Boden (z. B. Geflecht-Einlage). Materialien: Eiche, Esche, Nussbaum massiv, Wiener Geflecht, Makramee-Garn.</td></tr>
-   <tr><td>Kanten abrunden</td><td>Quader wählen, rechts unter „Objektinfo“ bei „Kanten oben abrunden“ den Radius eintragen (z. B. 20) und die Kanten anhaken (vorn, hinten, links, rechts). 0 = wieder eckig. Der Radius ist höchstens so groß wie die Höhe bzw. die halbe Breite.</td></tr>
+   <tr><td>Kanten abrunden</td><td>Quader wählen, rechts unter „Objektinfo“ bei „Kanten abrunden, Maß“ den Radius eintragen (z. B. 20) und die Kanten anhaken (vorn, hinten, links, rechts). 0 = wieder eckig. Der Radius ist höchstens so groß wie die Höhe bzw. die halbe Breite.</td></tr>
    <tr><td>Kopieren und Spiegeln</td><td>Körper wählen, unter „Objektinfo“: <b>Kopieren</b> (Strg+D) legt eine Kopie daneben; mit Verschieben (M) und Strg kopierst du an eine genaue Stelle. <b>Spiegeln</b> an der roten, grünen oder blauen Achse – mit Haken „als Kopie daneben“ entsteht ein Spiegelbild neben dem Körper (z. B. linke und rechte Seite), ohne Haken wird der Körper selbst gespiegelt. Rundungen, Fräsungen und Formteile werden mitgespiegelt.</td></tr>
    <tr><td>Boolesche Operationen</td><td>Körper wählen, rechts unter „Objektinfo“ <b>Vereinigen …</b>, <b>Abziehen …</b> oder <b>Schnittmenge …</b>, dann den zweiten Körper anklicken (z. B. Zylinder von einer Platte abziehen = Loch). Ergebnis ist ein Freiform-Körper; Strg+Z macht es rückgängig. Freiform-Körper kommen nicht in den Zuschnittplan.</td></tr>
    <tr><td>In Einzelteile zerlegen</td><td>Bei einem Freiform-Körper (z. B. STL-Datei) unter „Objektinfo“: getrennte Teile (Korpus, Deckel, Einlage …) werden zu eigenen Körpern. Was fest zusammenhängt, bleibt ein Teil – das trennst du mit „Abziehen …“ oder „Schnittmenge …“.</td></tr>
+   <tr><td>Fase, auch unten</td><td>Unter „Kanten abrunden“: Häkchen „Fase statt Rundung“ macht eine schräge Kante, „auch unten“ rundet bzw. fast die Unterkanten mit. Bei Körpern mit Fräsungen geht nur „rundum oben abrunden“.</td></tr>
+   <tr><td>In die Zeichnung</td><td>Flach liegenden Körper wählen, „In die Zeichnung (für die Origin)“: Außenkontur, Taschen und Löcher landen mit Frästiefe auf der Ebene „Aus 3D“ – von dort als SVG zur Origin.</td></tr>
   </table>
  </section>
  <div class="row"><button class="btn pri" data-close>Alles klar</button></div>
@@ -506,8 +513,8 @@ button,input,select{font:inherit;color:inherit}
 <div class="dlg" id="dKpn" style="z-index:45"><div class="box" style="max-width:980px">
  <h3>Zuschnittplan</h3>
  <p class="warn" id="kpnNote" style="margin:0"></p>
- <p class="muted">Einfache Aufteilung in Streifen, die sich an der Säge gut schneiden lässt – kein ausgetüftelter Sparplan. Die Länge der Teile läuft in Plattenlänge (Maserung). Nummern = Nr. in der Stückliste.</p>
- <div class="kpnset"><label>Plattenlänge <input id="kn_plL" type="text" inputmode="decimal"></label><label>Plattenbreite <input id="kn_plB" type="text" inputmode="decimal"></label><label>Sägeblatt <input id="kn_kerf" type="text" inputmode="decimal"></label><label>Besäumrand <input id="kn_rand" type="text" inputmode="decimal"></label><label>Aufteilen für <select id="kn_O"><option value="s">Säge (Zuschnittmaß)</option><option value="o">Shaper Origin (Fertigmaß, Abstand Fräser + 4)</option></select></label></div>
+ <p class="muted"><span id="kn_txS">Einfache Aufteilung in Streifen, die sich an der Säge gut schneiden lässt – kein ausgetüftelter Sparplan.</span><span id="kn_txO" hidden>Teile in Fertigmaß mit Abstand Fräser + 4 mm – zum Ausfräsen mit der Origin direkt aus der Platte („SVG für die Origin“ je Platte).</span> Die Länge der Teile läuft in Plattenlänge (Maserung). Nummern = Nr. in der Stückliste.</p>
+ <div class="kpnset"><label>Aufteilen für <select id="kn_O"><option value="s">Säge (Zuschnittmaß)</option><option value="o">Shaper Origin (Fertigmaß, Abstand Fräser + 4)</option></select></label><label>Plattenlänge <input id="kn_plL" type="text" inputmode="decimal"></label><label>Plattenbreite <input id="kn_plB" type="text" inputmode="decimal"></label><label id="kn_kerfL">Sägeblatt <input id="kn_kerf" type="text" inputmode="decimal"></label><label>Besäumrand <input id="kn_rand" type="text" inputmode="decimal"></label></div>
  <div id="kpnBody"></div>
  <div class="row"><button class="btn" data-kpn="print">Drucken</button><button class="btn pri" data-close>Schließen</button></div>
 </div></div>
@@ -533,14 +540,14 @@ button,input,select{font:inherit;color:inherit}
  <div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn" id="newSave">Vorher speichern</button><button class="btn pri" id="newB">Leeren</button></div>
 </div></div>
 
-<script src="vendor/clipper.js?v=60"></script>
-<script src="font.js?v=60"></script>
-<script src="vendor/earcut.min.js?v=60"></script>
-<script src="view3d.js?v=60"></script>
-<script src="cad.js?v=60"></script>
-<script src="korpus.js?v=60"></script>
-<script src="csg.js?v=60"></script>
-<script src="raum.js?v=60"></script>
-<script src="start.js?v=60"></script>
+<script src="vendor/clipper.js?v=61"></script>
+<script src="font.js?v=61"></script>
+<script src="vendor/earcut.min.js?v=61"></script>
+<script src="view3d.js?v=61"></script>
+<script src="cad.js?v=61"></script>
+<script src="korpus.js?v=61"></script>
+<script src="csg.js?v=61"></script>
+<script src="raum.js?v=61"></script>
+<script src="start.js?v=61"></script>
 </body>
 </html>

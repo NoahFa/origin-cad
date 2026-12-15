@@ -874,6 +874,32 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  await p.evaluate(()=>RAUM.setTool('sel'));r=await p.evaluate(()=>document.getElementById('rmax').hidden);ok(r,'Beim Auswählen keine Achs-Knöpfe');
  await p.click('[data-rm="close"]');await fresh();
 
+ console.log('Prüfbericht-Fehler (v61)');
+ r=await p.evaluate(async()=>{/* ZIP mit drei Einträgen, die alle auf dieselben Daten zeigen und Größe 0 angeben */const te=new TextEncoder(),data=te.encode('<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>'),parts=[],cd=[];
+  const loc=new Uint8Array(30+5+data.length),dv=new DataView(loc.buffer);dv.setUint32(0,0x04034b50,true);dv.setUint16(26,5,true);loc.set(te.encode('a.svg'),30);loc.set(data,35);
+  for(let i=0;i<3;i++){const n=te.encode('f'+i+'.svg'),c=new Uint8Array(46+n.length),d=new DataView(c.buffer);d.setUint32(0,0x02014b50,true);d.setUint32(20,data.length,true);d.setUint32(24,0,true);d.setUint16(28,n.length,true);d.setUint32(42,0,true);c.set(n,46);cd.push(c)}
+  const cdl=cd.reduce((s,c)=>s+c.length,0),e=new Uint8Array(22),ed=new DataView(e.buffer);ed.setUint32(0,0x06054b50,true);ed.setUint16(10,3,true);ed.setUint32(12,cdl,true);ed.setUint32(16,loc.length,true);
+  const all=new Uint8Array(loc.length+cdl+22);let o=0;for(const q of[loc,...cd,e]){all.set(q,o);o+=q.length}const out=await __cad.unzip(all.buffer);return out.length});
+ ok(r===1,'ZIP: mehrere Einträge auf dieselben Daten werden nur einmal gelesen',String(r));
+ await fresh();await p.click('.mbtn[data-a="raum"]');
+ r=await p.evaluate(()=>{const st=RAUM.state;st.bodies=[{id:1,name:'Brett',kind:'box',L:600,B:400,H:19,o:[0,0,0],u:[1,0,0],v:[0,1,0],mat:''},{id:2,name:'Kreisfläche',kind:'cyl',L:35,B:35,H:0,o:[100,100,19],u:[1,0,0],v:[0,1,0],mat:''}];RAUM._push(2,{i:2,sign:1},-25);const b=st.bodies;return{n:b.length,d:b[0].cuts&&b[0].cuts[0].d}});
+ ok(r.n===1&&r.d===19,'Zu tief hineingedrückt (−25 bei 19 mm) = Loch durch',JSON.stringify(r));
+ r=await p.evaluate(()=>{const st=RAUM.state;st.bodies=[{id:1,name:'Brett',kind:'box',L:600,B:400,H:19,o:[0,0,0],u:[1,0,0],v:[0,1,0],mat:''},{id:3,name:'Fläche',kind:'plane',L:50,B:19,H:0,o:[0,0,0],u:[1,0,0],v:[0,0,1],mat:''}];RAUM.refresh&&RAUM.refresh();RAUM._push(3,{i:1,sign:-1},-30);return st.bodies.map(b=>b.kind).join()});
+ await p.keyboard.press('Control+z');const r2=await p.evaluate(()=>RAUM.state.bodies.map(b=>b.kind).join());
+ ok(r==='mesh'&&r2==='box,plane','Einsenken an der Seite: ein Strg+Z holt Brett und Fläche zurück',r+' / '+r2);
+ r=await p.evaluate(()=>{const st=RAUM.state;st.bodies=[{id:1,name:'Brett',kind:'box',L:600,B:400,H:19,o:[0,0,0],u:[1,0,0],v:[0,1,0],mat:'',cuts:[{d:5,g:0,polys:[{outer:[[10,10],[50,10],[50,50],[10,50]],holes:[]}]}]}];RAUM.select(1);return 1});
+ await p.check('#rs_rf');r=await p.evaluate(()=>JSON.stringify(RAUM.state.bodies[0].rnd||null));ok(r==='null','Fase bei einem gefrästen Körper wird abgelehnt',r);
+ await p.click('[data-rm="close"]');await fresh();
+ await p.click('.mbtn[data-a="korpus"]');await p.evaluate(()=>{const k=KORPUS.state;k.sockel=true;k.cabs[0].b=600;k.cabs[0].sa={w:600,h:50};k.cabs.push(Object.assign(JSON.parse(JSON.stringify(k.cabs[0])),{sa:{w:600,h:50}}));KORPUS.refresh()});
+ r=await p.evaluate(()=>JSON.stringify(KORPUS.parts().find(q=>q.name==='Sockelblende vorn').poly));ok(r==='[[0,0],[20,0],[20,50],[1180,50],[1180,0],[1200,0],[1200,100],[0,100]]','Ausklinkungen über die ganze Breite: eine Ausklinkung, außen bleibt ein Steg',r);
+ await p.evaluate(()=>{const k=KORPUS.state;k.cabs=[k.cabs[0]];delete k.cabs[0].sa;KORPUS.refresh();KORPUS.openAll()});await p.selectOption('#kc_typ',String(5));await p.click('#kc_add');
+ r=await p.evaluate(()=>KORPUS.state.cabs.map(c=>c.front+':'+c.b).join());ok(r==='bl:1000,2:600','„+ Korpus“ neben dem Eckschrank: normaler Korpus mit 2 Türen',r);
+ await p.evaluate(()=>KORPUS.select(0));await p.selectOption('#kc_typ','0');r=await p.evaluate(()=>KORPUS.state.cabs[0].front+':'+KORPUS.state.cabs[0].b);ok(r==='2:600','Eckschrank → Unterschrank: Blende und Eckbreite weg',r);
+ await p.evaluate(()=>KORPUS.openAll());await p.fill('#kc_hh','600');await p.press('#kc_hh','Enter');await p.fill('#kc_hh','');await p.press('#kc_hh','Enter');r=await p.evaluate(()=>KORPUS.state.cabs[0].hh);ok(r===undefined,'Feld „Höhe hinten“ leeren = keine Schräge',String(r));
+ await p.click('[data-kp="close"]');await fresh();
+ r=await p.evaluate(()=>{__cad.kp.addEnts([{t:'line',a:[0,0],b:[100,0]}]);__cad.run('PR');return document.getElementById('dPrint').classList.contains('open')});ok(r,'PR öffnet den Druckdialog');
+ await p.click('#dPrint [data-close]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
