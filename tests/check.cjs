@@ -735,6 +735,7 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  ok(/TANDEM 560H, \d+ mm \(Paar\)=\d/.test(r)&&/Bügelgriff/.test(r),'Beschläge: Schubkästen zählen Blum TANDEM-Paare und Griffe',r);
  await p.evaluate(()=>KORPUS.open&&0);r=await p.evaluate(()=>{document.querySelector('[data-kp="list"]')&&document.querySelector('[data-kp="list"]').click();return document.querySelectorAll('#kplH tr').length});
  ok(r>2,'Beschlag-Tabelle in der Stückliste',String(r));
+ r=await p.evaluate(()=>[...document.querySelectorAll('#kplM tr')].slice(1).map(t=>t.cells[0].textContent+'/'+t.cells[1].textContent));ok(r.length>=2&&r.some(x=>/19 mm/.test(x)),'Material-Tabelle: Fläche je Dekor und Stärke',r.join(' '));
  r=await p.evaluate(()=>KORPUS.csv(';'));ok(/Beschlag;Stück;Hinweis/.test(r)&&/TANDEM/.test(r),'Beschläge auch in der CSV');
  await p.click('#dKpl [data-close]');await p.click('[data-kp="close"]');await fresh();
 
