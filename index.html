@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Origin CAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=51">
-<link rel="icon" href="icon.svg?v=51" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=51">
+<link rel="manifest" href="manifest.webmanifest?v=52">
+<link rel="icon" href="icon.svg?v=52" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=52">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 /* Schrift IBM Plex liegt im Projekt (SIL Open Font License, fonts/OFL.txt) – nichts wird von fremden Servern geladen */
@@ -504,7 +504,7 @@ button,input,select{font:inherit;color:inherit}
  <h3>Zuschnittplan</h3>
  <p class="warn" id="kpnNote" style="margin:0"></p>
  <p class="muted">Einfache Aufteilung in Streifen, die sich an der Säge gut schneiden lässt – kein ausgetüftelter Sparplan. Die Länge der Teile läuft in Plattenlänge (Maserung). Nummern = Nr. in der Stückliste.</p>
- <div class="kpnset"><label>Plattenlänge <input id="kn_plL" type="text" inputmode="decimal"></label><label>Plattenbreite <input id="kn_plB" type="text" inputmode="decimal"></label><label>Sägeblatt <input id="kn_kerf" type="text" inputmode="decimal"></label><label>Besäumrand <input id="kn_rand" type="text" inputmode="decimal"></label></div>
+ <div class="kpnset"><label>Plattenlänge <input id="kn_plL" type="text" inputmode="decimal"></label><label>Plattenbreite <input id="kn_plB" type="text" inputmode="decimal"></label><label>Sägeblatt <input id="kn_kerf" type="text" inputmode="decimal"></label><label>Besäumrand <input id="kn_rand" type="text" inputmode="decimal"></label><label>Aufteilen für <select id="kn_O"><option value="s">Säge (Zuschnittmaß)</option><option value="o">Shaper Origin (Fertigmaß, Abstand Fräser + 4)</option></select></label></div>
  <div id="kpnBody"></div>
  <div class="row"><button class="btn" data-kpn="print">Drucken</button><button class="btn pri" data-close>Schließen</button></div>
 </div></div>
@@ -530,14 +530,14 @@ button,input,select{font:inherit;color:inherit}
  <div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn" id="newSave">Vorher speichern</button><button class="btn pri" id="newB">Leeren</button></div>
 </div></div>
 
-<script src="vendor/clipper.js?v=51"></script>
-<script src="font.js?v=51"></script>
-<script src="vendor/earcut.min.js?v=51"></script>
-<script src="view3d.js?v=51"></script>
-<script src="cad.js?v=51"></script>
-<script src="korpus.js?v=51"></script>
-<script src="csg.js?v=51"></script>
-<script src="raum.js?v=51"></script>
-<script src="start.js?v=51"></script>
+<script src="vendor/clipper.js?v=52"></script>
+<script src="font.js?v=52"></script>
+<script src="vendor/earcut.min.js?v=52"></script>
+<script src="view3d.js?v=52"></script>
+<script src="cad.js?v=52"></script>
+<script src="korpus.js?v=52"></script>
+<script src="csg.js?v=52"></script>
+<script src="raum.js?v=52"></script>
+<script src="start.js?v=52"></script>
 </body>
 </html>

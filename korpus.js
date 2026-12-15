@@ -14,7 +14,7 @@ const MATS=[['','Holz neutral (ohne Dekor)',[0.86,0.72,0.52]],['W1000','Premiumw
  ['H1145','Bardolino Eiche natur',[0.80,0.68,0.52]],['H3303','Hamilton Eiche natur',[0.76,0.60,0.42]],['H1180','Halifax Eiche natur',[0.71,0.55,0.37]],['H3331','Nebraska Eiche natur',[0.69,0.51,0.33]],['H1344','Sherman Eiche cognacbraun',[0.55,0.36,0.22]],['H3700','Nussbaum Pacific natur',[0.45,0.30,0.20]],
  ['EICHE','Eiche massiv',[0.80,0.63,0.43]],['ESCHE','Esche massiv',[0.90,0.80,0.64]],['NUSS','Nussbaum massiv',[0.43,0.29,0.19]],['GEFLECHT','Wiener Geflecht (Rattan)',[0.93,0.82,0.58]],['MAKRAMEE','Makramee-Garn',[0.96,0.93,0.85]]];
 const mat=id=>MATS.find(m=>m[0]===id)||MATS[0],matName=id=>id?(/\d/.test(id)?`EGGER ${id} ${mat(id)[1]}`:mat(id)[1]):'–',css=(c,f=1)=>`rgb(${c.map(v=>Math.round(Math.min(1,v*f)*255)).join(',')})`;
-const BT={kb:0,griff:'n',grA:128,grR:50,grO:80,plL:2800,plB:2070,kerf:4,rand:10,matK:'',matF:'',matR:'',ksD:25,btD:4,btT:10,btA:2,sv:true,svT:14,svX:9.5,svO:0,svB:13,ap:false,apT:38,apU:20};
+const BT={kb:0,griff:'n',grA:128,grR:50,grO:80,plL:2800,plB:2070,kerf:4,rand:10,matK:'',matF:'',matR:'',ksD:25,btD:4,btT:10,btA:2,sv:true,svT:14,svX:9.5,svO:0,svB:13,nestO:false,ap:false,apT:38,apU:20};
 /* Würth Systemverbinder SV 20 E: Gehäuse Ø20 in der Fläche des waagrechten Teils (svT tief, Mitte svX von der Stirnkante),
    Systembolzen in Ø5-Bohrung der Seite (svB tief), 37 mm von vorn und hinten; svO = Bolzen über (+) / unter (−) der Plattenmitte */
 const SV_D=20,SV_BD=5;
@@ -398,11 +398,11 @@ function toDrawing(how){const rows=list(K()).filter(r=>!r.p.rod),all=[];let x=0,
  A.log(`Korpusplaner: ${rows.length} verschiedene Teile ${old&&how!=='add'?'neu gelegt – die Teile vom letzten Mal wurden ersetzt':'in die Zeichnung gelegt'}. Für die Origin: ein Teil antippen, „SVG für Origin“, „Nur die gewählten Objekte ausgeben“ anhaken und „Bohrungen … mitnehmen“ – einfacher: im Planer in der Stückliste „SVG“ je Teil.`,'ok')}
 
 /* ----- Zuschnittplan: Teile in Streifen auf Platten verteilen (einfache, sägegerechte Aufteilung) ----- */
-function nest(k){k=k||K();const pieces=[];list(k).filter(r=>!r.p.rod&&r.p.mat!=='Arbeitsplatte').forEach((r,i)=>{const p=r.p;/* Länge (größeres Maß) läuft in Plattenlänge = Maserung längs */
-  for(let n=0;n<r.n;n++)pieces.push({nr:i+1,name:p.name,w:Math.max(p.cW,p.cH),h:Math.min(p.cW,p.cH),matId:p.matId,T:p.T,kind:p.mat||(p.box?'Schubkasten':'Platte')})});return nestOf(pieces,k)}
+function nest(k){k=k||K();const pieces=[];const O=k.nestO,all=list(k);all.forEach((r,i)=>{const p=r.p;if(p.rod||p.mat==='Arbeitsplatte')return;/* Länge (größeres Maß) läuft in Plattenlänge = Maserung längs; Nr. wie in der Stückliste. Für die Origin: Fertigmaß (wie die Teile-SVG) */
+  const a=O?p.W:p.cW,b=O?p.H:p.cH;for(let n=0;n<r.n;n++)pieces.push({nr:i+1,ref:p,name:p.name,w:Math.max(a,b),h:Math.min(a,b),matId:p.matId,T:p.T,kind:p.mat||(p.box?'Schubkasten':'Platte')})});/* Origin: Abstand zwischen den Teilen mind. Fräser + 4 mm, damit die Außenkontur rundum gefräst werden kann */return Object.assign(nestOf(pieces,O?{...k,kerf:Math.max(k.kerf,S().def.tool+4)}:k),{origin:O})}
 /* pieces: [{nr,name,w,h,matId,T,kind}] */
 function nestOf(pieces,k){k=k||K();const groups=new Map(),uw=k.plL-2*k.rand,uh=k.plB-2*k.rand,misfit=[];
- for(const q of pieces){const key=(q.matId||'')+'|'+q.T+'|'+q.kind;if(!groups.has(key))groups.set(key,{matId:q.matId,T:q.T,kind:q.kind,pcs:[]});groups.get(key).pcs.push({nr:q.nr,name:q.name,w:q.w,h:q.h})}
+ for(const q of pieces){const key=(q.matId||'')+'|'+q.T+'|'+q.kind;if(!groups.has(key))groups.set(key,{matId:q.matId,T:q.T,kind:q.kind,pcs:[]});groups.get(key).pcs.push({nr:q.nr,name:q.name,w:q.w,h:q.h,...(q.ref?{ref:q.ref}:{})})}
  const out=[];
  for(const g of groups.values()){const sheets=[],grain=/^H/.test(g.matId||'');
   const pcs=g.pcs.filter(q=>{let ok=q.w<=uw+1e-6&&q.h<=uh+1e-6;if(!ok&&!grain&&q.h<=uw&&q.w<=uh){[q.w,q.h]=[q.h,q.w];ok=true}if(!ok)misfit.push(q);return ok}).sort((a,b)=>b.h-a.h||b.w-a.w);
@@ -411,17 +411,22 @@ function nestOf(pieces,k){k=k||K();const groups=new Map(),uw=k.plL-2*k.rand,uh=k
     if(done)break;if(sh.y+q.h<=uh+1e-6){const st={y:sh.y,h:q.h,x:q.w+k.kerf};sh.strips.push(st);q.x=0;q.y=sh.y;sh.y+=q.h+k.kerf;sh.parts.push(q);done=true;break}}
    if(!done){const sh={strips:[{y:0,h:q.h,x:q.w+k.kerf}],y:q.h+k.kerf,parts:[q]};q.x=0;q.y=0;sheets.push(sh)}}
   const used=pcs.reduce((s,q)=>s+q.w*q.h,0);if(sheets.length)out.push({matId:g.matId,T:g.T,kind:g.kind,sheets,used,waste:1-used/(sheets.length*k.plL*k.plB)})}
- return{groups:out,misfit,plL:k.plL,plB:k.plB,rand:k.rand}}
+ return{groups:out,misfit,plL:k.plL,plB:k.plB,rand:k.rand,gap:k.kerf}}
 function nestSVG(n,sh){const s=v=>Math.round(v*100)/100;let b=`<rect x="0" y="0" width="${n.plL}" height="${n.plB}" fill="#f4efe6" stroke="#333" stroke-width="3"/>`;
  for(const q of sh.parts){const x=n.rand+q.x,y=n.rand+q.y,fs=Math.max(n.plL/70,Math.min(46,q.h*0.32,q.w*0.11)),full=q.w*0.11>=n.plL/70&&q.h*0.32>=n.plL/70;b+=`<rect x="${s(x)}" y="${s(y)}" width="${s(q.w)}" height="${s(q.h)}" fill="#d9c29a" stroke="#222" stroke-width="2.5"/>`+
    (full&&q.w>150&&q.h>44?`<text x="${s(x+q.w/2)}" y="${s(y+q.h/2+fs*0.35)}" font-size="${s(fs)}" text-anchor="middle" font-family="Arial,sans-serif" fill="#111">${q.nr} · ${de(q.w)} × ${de(q.h)}</text>`:`<text x="${s(x+q.w/2)}" y="${s(y+q.h/2+Math.min(fs,q.h*0.8)*0.35)}" font-size="${s(Math.min(fs,q.h*0.8))}" text-anchor="middle" font-family="Arial,sans-serif" fill="#111">${q.nr}</text>`)}
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${n.plL+8} ${n.plB+8}" style="width:100%;height:auto;display:block">${b}</svg>`}
 function nestHTML(){return nestHTMLOf(nest(K()))}
+/* ganze Platte als Zeichnung: Plattenumriss (Hilfslinie) + alle Teile mit Bohrungen an ihrer Stelle, ggf. um 90° gedreht */
+function sheetEnts(n,sh){const X=window.__cad.kp.xf,es=[{t:'pline',ly:'Hilfslinien',pts:[[0,0],[n.plL,0],[n.plL,n.plB],[0,n.plB]],closed:true,ct:'guide'}];
+ for(const q of sh.parts){const p=q.ref,rot=Math.abs(q.w-p.W)>1e-6,x0=n.rand+q.x,y0=n.plB-n.rand-q.y-q.h,f=rot?pt=>[x0+p.H-pt[1],y0+pt[0]]:pt=>[x0+pt[0],y0+pt[1]];
+  for(const e of partEnts(p,1))es.push(X(e,f,rot?'rot':'mv'))}
+ return es}
 function nestHTMLOf(n){let h='';
- for(const g of n.groups){h+=`<h4>${A.esc(g.kind)} ${de(g.T)} mm${g.matId?' · '+A.esc(matName(g.matId)):''} – ${g.sheets.length} Platte${g.sheets.length>1?'n':''}, Verschnitt ${Math.round(g.waste*100)} %</h4>`;g.sheets.forEach((sh,i)=>{h+=`<div class="kpsheet"><div class="muted">Platte ${i+1} von ${g.sheets.length} · ${sh.parts.length} Teil${sh.parts.length===1?'':'e'}</div>${nestSVG(n,sh)}</div>`})}
+ for(const g of n.groups){h+=`<h4>${A.esc(g.kind)} ${de(g.T)} mm${g.matId?' · '+A.esc(matName(g.matId)):''} – ${g.sheets.length} Platte${g.sheets.length>1?'n':''}, Verschnitt ${Math.round(g.waste*100)} %</h4>`;g.sheets.forEach((sh,i)=>{h+=`<div class="kpsheet"><div class="muted">Platte ${i+1} von ${g.sheets.length} · ${sh.parts.length} Teil${sh.parts.length===1?'':'e'}${n.origin&&sh.parts.every(q=>q.ref)?` <button class="btn" data-kpnsvg="${n.groups.indexOf(g)}:${i}">SVG für die Origin</button>`:''}</div>${nestSVG(n,sh)}</div>`})}
  if(n.misfit.length)h+=`<div class="warn">Passt auf keine Platte: ${[...new Set(n.misfit.map(q=>`${A.esc(q.name)} ${de(q.w)} × ${de(q.h)}`))].join(', ')}</div>`;
  return h||'<p class="muted">Keine Teile.</p>'}
-function openNest(){const k=K();for(const f of['plL','plB','kerf','rand'])$('kn_'+f).value=de(k[f]);$('kpnBody').innerHTML=nestHTML();$('dKpn').classList.add('open')}
+function openNest(){const k=K();for(const f of['plL','plB','kerf','rand'])$('kn_'+f).value=de(k[f]);$('kn_O').value=k.nestO?'o':'s';$('kpnBody').innerHTML=nestHTML();$('dKpn').classList.add('open')}
 function printNest(){const printPage=A.printPage;const k=K();
  printPage(`Zuschnittplan`,`@page{size:A4 landscape;margin:10mm}body{font:11pt Arial,sans-serif;margin:0}h4{margin:14px 0 4px}.kpsheet{page-break-inside:avoid;margin-bottom:10px}.muted{color:#555;font-size:9.5pt}svg{max-height:150mm}.warn{border:1px solid #c00;padding:6px}`,`<h2 style="margin:0">Zuschnittplan ${A.esc(A.baseName())}</h2><p class="muted">Rohplatte ${de(k.plL)} × ${de(k.plB)} mm · Sägeblatt ${de(k.kerf)} mm · Besäumrand ${de(k.rand)} mm · Nummern = Nr. in der Stückliste · Länge der Teile läuft in Plattenlänge</p>${nestHTML()}`)}
 
@@ -433,7 +438,9 @@ function open(){A.cancel();K();$('kp').classList.add('open');if(!bound){bound=tr
    const m=e.target.closest('[data-kpm]');if(m)setMode(m.dataset.kpm)});
   $('kpRepOk').onclick=()=>{$('dKpRep').classList.remove('open');toDrawing('replace')};$('kpRepAdd').onclick=()=>{$('dKpRep').classList.remove('open');toDrawing('add')};
   if(matchMedia('(pointer:coarse)').matches)$('kp3dmsg').textContent='3D · ziehen = drehen · zwei Finger = Zoom';
-  $('dKpn').addEventListener('click',e=>{const b=e.target.closest('[data-kpn]');if(b&&b.dataset.kpn==='print')printNest()});
+  $('dKpn').addEventListener('click',async e=>{const sv=e.target.closest('[data-kpnsvg]');if(sv){const[gi,si]=sv.dataset.kpnsvg.split(':').map(Number),n=nest(K()),g=n.groups[gi],sh=g&&g.sheets[si];if(!sh)return;const svg=window.__cad.buildSVG(sheetEnts(n,sh));const nm=await A.saveBlob(`Platte-${si+1}-${(g.matId||g.kind).replace(/[^A-Za-z0-9äöüÄÖÜß]+/g,'-')}-${de(g.T)}mm.svg`,svg,'image/svg+xml','SVG für Shaper Origin');if(nm)$('kpnNote').textContent='Gespeichert: '+nm;return}
+   const b=e.target.closest('[data-kpn]');if(b&&b.dataset.kpn==='print')printNest()});
+  $('kn_O').addEventListener('change',e=>{A.commit(()=>{K().nestO=e.target.value==='o'});openNest()});
   for(const[f,min,max]of[['plL',500,6000],['plB',300,3000],['kerf',0,10],['rand',0,50]]){const el=$('kn_'+f);el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()});el.addEventListener('change',()=>{const v=pnum(el.value);if(v!=null)A.commit(()=>{K()[f]=clampN(v,min,max)});openNest();$('kpnNote').textContent=v==null?`„${el.value}“ ist keine Zahl.`:v<min||v>max?`Erlaubt sind ${de(min)} bis ${de(max)} – auf ${de(clampN(v,min,max))} gesetzt.`:''})}
   $('kpfront').addEventListener('change',e=>{showFront=e.target.checked;refresh(true)});
   $('dKpl').addEventListener('click',async e=>{const b=e.target.closest('[data-kpsvg],[data-kpl]');if(!b)return;
@@ -449,6 +456,6 @@ function key(e){const t=e.target,inField=t&&(t.tagName==='INPUT'||t.tagName==='S
  if((e.ctrlKey||e.metaKey)&&!inField){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?A.redo():A.undo();refresh()}else if(k==='y'){e.preventDefault();A.redo();refresh()}
   /* andere Strg-Buchstaben nicht an den Browser geben (Strg+R lädt sonst die Seite neu) */else if(/^[a-z]$/.test(k)&&!e.altKey){e.preventDefault();msg(k==='p'?'Drucken: Stückliste oder Zuschnittplan öffnen und dort „Drucken“.':'Dieses Strg-Kürzel gibt es im Korpusplaner nicht – F1 zeigt die Bedienung.')}return}
  if((e.key==='Delete'||e.key==='Backspace')&&!inField&&pick){e.preventDefault();removePick()}}
-return{nestOf,nestHTMLOf,matName,mat,openAll:()=>{['cab','in','mat','verb','besch','sock','ap'].forEach(x=>openSec.add(x));refresh()},clean,select:i=>{cur=i;pick=null;refresh()},fronts,nest,MATS,open,close,isOpen,key,parts,list,partEnts,model3,get state(){return K()},refresh,get view(){return view},hitAt,csv,DEF}})();
+return{sheetEnts,nestOf,nestHTMLOf,matName,mat,openAll:()=>{['cab','in','mat','verb','besch','sock','ap'].forEach(x=>openSec.add(x));refresh()},clean,select:i=>{cur=i;pick=null;refresh()},fronts,nest,MATS,open,close,isOpen,key,parts,list,partEnts,model3,get state(){return K()},refresh,get view(){return view},hitAt,csv,DEF}})();
 /* wiederhergestellte Planung aus dem Browserspeicher prüfen */
 {const s=window.__cad.S;if(s.korpus)s.korpus=window.KORPUS.clean(s.korpus)||undefined}

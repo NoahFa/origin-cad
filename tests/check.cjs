@@ -806,6 +806,16 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=await p.evaluate(()=>{const s=JSON.stringify(__cad.S);return!!s&&JSON.parse(s).kopf.m});ok(r==='Multiplex 18','Plankopf wird mit der Zeichnung gespeichert');
  await fresh();
 
+ console.log('Platten für die Origin (v52)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.click('[data-kp="nest"]');await p.selectOption('#kn_O','o');
+ r=await p.evaluate(()=>{const n=KORPUS.nest(),g=n.groups[0],sh=g.sheets[0],es=KORPUS.sheetEnts(n,sh),outs=es.filter(e=>e.ct==='outside'),bb=outs.map(e=>{const xs=e.pts.map(q=>q[0]),ys=e.pts.map(q=>q[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]});
+  let minGap=1e9;for(let i=0;i<bb.length;i++)for(let j=i+1;j<bb.length;j++){const a=bb[i],b=bb[j],dx=Math.max(b[0]-a[2],a[0]-b[2]),dy=Math.max(b[1]-a[3],a[1]-b[3]);minGap=Math.min(minGap,Math.max(dx,dy))}
+  const inside=bb.every(b=>b[0]>=0&&b[1]>=0&&b[2]<=n.plL&&b[3]<=n.plB),holes=es.filter(e=>e.t==='circle'&&e.ct==='pocket').length,btn=document.querySelectorAll('[data-kpnsvg]').length,svg=window.__cad.buildSVG(es);return{n:outs.length,minGap,inside,holes,btn,svg:svg.length>500,origin:n.origin}});
+ ok(r.origin&&r.n>=5&&r.inside&&r.minGap>=9.99&&r.holes>10&&r.btn>=1&&r.svg,'Aufteilung für die Origin: alle Teile mit Bohrungen auf der Platte, Abstand ≥ Fräser + 4, SVG je Platte',JSON.stringify(r));
+ r=await p.evaluate(()=>{const n=KORPUS.nest(),sh=n.groups[0].sheets[0];const q=sh.parts.find(q=>Math.abs(q.w-q.ref.W)>1e-6);if(!q)return'kein gedrehtes';const es=KORPUS.sheetEnts(n,{parts:[q]}).filter(e=>e.t==='circle');return es.every(e=>e.c[0]>=n.rand+q.x-1e-6&&e.c[0]<=n.rand+q.x+q.w+1e-6)?'ok':'außerhalb'});ok(r==='ok'||r==='kein gedrehtes','Gedrehte Teile: Bohrungen bleiben im Teil',r);
+ await p.selectOption('#kn_O','s');r=await p.evaluate(()=>[KORPUS.nest().origin,document.querySelectorAll('[data-kpnsvg]').length].join());ok(r==='false,0','Säge-Aufteilung ohne Origin-Knöpfe',r);
+ await p.keyboard.press('Escape');await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
