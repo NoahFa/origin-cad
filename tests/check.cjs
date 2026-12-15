@@ -843,6 +843,16 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  ok(r===2,'Fläche neben dem Körper hochziehen bleibt ein eigener Körper',String(r));
  await p.click('[data-rm="close"]');await fresh();
 
+ console.log('Fase und Rundung unten (v55)');
+ await fresh();await p.click('.mbtn[data-a="raum"]');
+ r=await p.evaluate(()=>{const st=RAUM.state;st.bodies=[{id:1,name:'Quader',kind:'box',L:400,B:300,H:40,o:[0,0,0],u:[1,0,0],v:[0,1,0],mat:''}];RAUM.select(1);return 1});
+ await p.fill('#rs_rr','5');await p.check('#rs_rf');await p.check('#rs_ru');
+ r=await p.evaluate(()=>{const b=RAUM.state.bodies[0],t=RAUM.worldTris(b),zs=[];for(const q of t)for(const v of q)zs.push(Math.round(v[2]*100)/100);const xs=t.flat().filter(v=>Math.abs(v[2])<1e-6).map(v=>v[0]);return{rnd:JSON.stringify(b.rnd),zs:[...new Set(zs)].sort((a,b)=>a-b).join(),minx0:Math.min(...xs)}});
+ ok((({r,e,u,f})=>r===5&&e==='fblr'&&u===1&&f===1)(JSON.parse(r.rnd))&&r.zs==='0,5,35,40'&&r.minx0===5,'Fase 5 mm oben und unten rundum',JSON.stringify(r));
+ r=await p.evaluate(()=>{const c=RAUM.clean(JSON.parse(JSON.stringify(RAUM.state)));return JSON.stringify(c.bodies[0].rnd)});ok(r==='{"r":5,"e":"fblr","u":1,"f":1}','Fase bleibt beim Speichern',r);
+ await p.uncheck('#rs_rf');r=await p.evaluate(()=>{const t=RAUM.worldTris(RAUM.state.bodies[0]);return new Set(t.flat().map(v=>Math.round(v[2]*100))).size});ok(r>10,'Rundung oben und unten',String(r));
+ await p.click('[data-rm="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
