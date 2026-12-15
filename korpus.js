@@ -25,7 +25,7 @@ const RNG={t:[5,60],rw:[3,25],fuge:[0,20],sh:[30,300],sr:[0,200],btD:[2,12],btT:
 function clean(o){if(!o||typeof o!=='object'||!Array.isArray(o.cabs))return null;const d=DEF(),k={},fin=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e5;
  for(const f of Object.keys(d)){if(f==='cabs')continue;const dv=d[f],v=o[f];if(typeof dv==='number')k[f]=fin(v)?v:dv;else if(typeof dv==='boolean')k[f]=typeof v==='boolean'?v:dv;else k[f]=dv}
  for(const f in RNG)k[f]=clampN(k[f],RNG[f][0],RNG[f][1]);
- k.lr=['boden','voll','aus'].includes(o.lr)?o.lr:d.lr;k.griff=['n','b'].includes(o.griff)?o.griff:d.griff;for(const f of['matK','matF','matR'])k[f]=MATS.some(m=>m[0]===o[f])?o[f]:'';
+ k.lr=['boden','voll','aus'].includes(o.lr)?o.lr:d.lr;k.griff=['n','b','p'].includes(o.griff)?o.griff:d.griff;for(const f of['matK','matF','matR'])k[f]=MATS.some(m=>m[0]===o[f])?o[f]:'';
  const pts=a=>(Array.isArray(a)?a:[]).slice(0,60).filter(q=>q&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y}));
  k.cabs=o.cabs.slice(0,50).map(c=>{const n=newCab();if(!c||typeof c!=='object')return n;for(const f of['b','h','d','zo','sfh','sn','nm','nf','ne'])if(fin(c[f]))n[f]=c[f];n.front=FRONTS.includes(c.front)?c.front:'2';n.nm=clampN(Math.round(n.nm),0,6);n.nf=clampN(Math.round(n.nf),0,12);n.ne=clampN(Math.round(n.ne),0,12);
   if(fin(c.ox))n.ox=clampN(c.ox,0,20000);if(typeof c.fs==='string'&&/^[lr]{1,7}$/.test(c.fs))n.fs=c.fs;n.mw=(Array.isArray(c.mw)?c.mw:[]).slice(0,20).filter(fin);n.fb=pts(c.fb);n.eb=pts(c.eb);n.ks=pts(c.ks);return n});if(!k.cabs.length)k.cabs=[newCab()];tidy(k);return k}
@@ -114,13 +114,13 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
   const grip=(p,quer,cx,cy,wx,wz)=>{if(k.griff!=='b')return;const a=k.grA/2,L=k.grA+20;if(quer?(cx-a<8||cx+a>p.W-8||cy<8||cy>p.H-8):(cy-a<8||cy+a>p.H-8||cx<8||cx>p.W-8))return;/* Griff passt nicht auf die Front */for(const s of[-1,1])hole(p,quer?cx+s*a:cx,quer?cy:cy+s*a,5,p.T);hw('Bügelgriff, Lochabstand '+de(k.grA)+' mm',1,'mit 2 Schrauben M4');
    if(quer)mk(ci,'Griff '+de(k.grA),L,10,10,[wx-L/2,-t-22,wz-5],[1,0,0],[0,0,1],{rod:true,mat:'Griff',isFront:true,tint:[0.7,0.72,0.75]});
    else mk(ci,'Griff '+de(k.grA),L,10,10,[wx+5,-t-22,wz-L/2],[0,0,1],[-1,0,0],{rod:true,mat:'Griff',isFront:true,tint:[0.7,0.72,0.75]})};
-  const door=f=>{const Wd=f.w,Hd=f.h,side=f.side,xR=f.x+f.w,p=mk(ci,'Tür '+(side==='l'?'links':'rechts'),Wd,Hd,t,[x0+xR,-t-2,z0+f.z],[-1,0,0],[0,0,1],{front:1,isFront:true,tint:FT});
+  const door=f=>{if(k.griff==='p')hw('Blum TIP-ON für Türen, mit Adapterplatte',1,'1 je Tür, an die Seite geschraubt');const Wd=f.w,Hd=f.h,side=f.side,xR=f.x+f.w,p=mk(ci,'Tür '+(side==='l'?'links':'rechts'),Wd,Hd,t,[x0+xR,-t-2,z0+f.z],[-1,0,0],[0,0,1],{front:1,isFront:true,tint:FT});
    if(k.topf){const hx=side==='l'?Wd-21.5:21.5,sg=side==='l'?-1:1;
     const dc=compAt(c,k,f.x+f.w/2),plate=side==='l'?faceL(dc.x0):faceR(dc.x1);
     const bz=c.fb.filter(s=>{const q=compAt(c,k,s.x);return side==='l'?Math.abs(q.x0-dc.x0)<1e-6:Math.abs(q.x1-dc.x1)<1e-6}).map(s=>s.y+t/2-f.z);
     /* ausweichen nach oben oder unten, aber nie auf ein anderes Band (mind. 60 mm Abstand) */
     const y0=hingeYs(Hd),ys=[];for(let i=0;i<y0.length;i++){let y=y0[i];if(bz.some(b=>Math.abs(y-b)<45)){const oth=[...ys,...y0.slice(i+1)],ok=v=>v>=40&&v<=Hd-40&&!bz.some(o=>Math.abs(v-o)<45)&&!oth.some(o=>Math.abs(v-o)<60),cand=[];for(const b of bz)for(const s of[45,60,75,90,110])cand.push(b+s,b-s);const best=cand.filter(ok).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0];if(best!=null)y=best}ys.push(num(y))}
-    {const mid=side==='l'?Math.abs(dc.x0-t)>1e-6:Math.abs(dc.x1-(c.b-t))>1e-6;hw(mid?'Topfband 110° Mittelanschlag (an Mittelwand)':'Topfband 110° Eckanschlag',ys.length,'Topf Ø35');hw('Montageplatte (für Topfband)',ys.length,'mit Systemschrauben Ø5')}
+    {const mid=side==='l'?Math.abs(dc.x0-t)>1e-6:Math.abs(dc.x1-(c.b-t))>1e-6;hw((mid?'Topfband 110° Mittelanschlag (an Mittelwand)':'Topfband 110° Eckanschlag')+(k.griff==='p'?' ohne Federung':''),ys.length,'Topf Ø35');hw('Montageplatte (für Topfband)',ys.length,'mit Systemschrauben Ø5')}
     for(const y of ys){hole(p,hx,y,TOPF_D,TOPF_T);hole(p,hx+sg*9.5,y+22.5,8,11);hole(p,hx+sg*9.5,y-22.5,8,11);
      for(const dz of[-16,16])plate(37,f.z+y+dz,LR_D,LR_T)}}
    /* Griff senkrecht an der Öffnungsseite; beim Hängeschrank unten, sonst oben */
@@ -128,7 +128,7 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
   /* Holzschubkasten auf Blum TANDEM (Vollauszug 560H): Innenbreite = lichte Weite − 42, Länge = Nennlänge − 10,
      Einbautiefe mind. Nennlänge + 3, Boden 13 zurückgesetzt, unten 14 und oben 7 Luft, Seitenstärke 16 */
   const drawer=(f,lo,hi)=>{if(Math.floor(hi-lo-14-7-9)<40)out.warn.push(`Korpus ${ci+1}: Schubkastenfach zu niedrig (${de(hi-lo)} mm) – die Zarge passt nicht hinein.`);const Hf=f.h,LW=c.b-2*t,bw=LW-10,NL=[...TANDEM_NL].reverse().find(l=>l+3<=dE)||TANDEM_NL[0],bl=NL-10,GR=6,hS=Math.max(40,Math.floor(hi-lo-14-7-9)),bx=x0+t+5,bz=z0+lo+14;
-    hw('Blum TANDEM 560H, '+NL+' mm (Paar)',1,'Vollauszug, 1 Paar je Schubkasten');hw('Blum Frontverbinder / Kupplung (Paar)',1,'passend zu TANDEM');const fp=mk(ci,'Schubkastenfront',f.w,Hf,t,[x0+f.x+f.w,-t-2,z0+f.z],[-1,0,0],[0,0,1],{isFront:true,tint:FT});grip(fp,true,f.w/2,Hf/2,x0+f.x+f.w/2,z0+f.z+Hf/2);
+    if(k.griff==='p'){hw('Blum TANDEM 560H TIP-ON, '+NL+' mm (Paar)',1,'Vollauszug ohne Griff, 1 Paar je Schubkasten');hw('Blum TIP-ON Synchronisation',1,'1 je Schubkasten, auf Breite kürzen')}else hw('Blum TANDEM 560H, '+NL+' mm (Paar)',1,'Vollauszug, 1 Paar je Schubkasten');hw('Blum Frontverbinder / Kupplung (Paar)',1,'passend zu TANDEM');const fp=mk(ci,'Schubkastenfront',f.w,Hf,t,[x0+f.x+f.w,-t-2,z0+f.z],[-1,0,0],[0,0,1],{isFront:true,tint:FT});grip(fp,true,f.w/2,Hf/2,x0+f.x+f.w/2,z0+f.z+Hf/2);
     const gS={x:-4,y:13,w:bl+8,h:k.rw,depth:GR};
     mk(ci,'Schubkasten Seite',bl,hS,SK,[bx,0,bz],[0,1,0],[0,0,1],{box:true,nl:NL}).grooves.push(gS);mk(ci,'Schubkasten Seite',bl,hS,SK,[bx+bw,bl,bz],[0,-1,0],[0,0,1],{box:true,nl:NL}).grooves.push({...gS});
     mk(ci,'Schubkasten Vorderstück',bw-2*SK,hS,SK,[bx+bw-SK,0,bz],[-1,0,0],[0,0,1],{box:true}).grooves.push({x:-4,y:13,w:bw-2*SK+8,h:k.rw,depth:GR});
@@ -310,12 +310,12 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
  ${sec('verb','Verbindungen',[k.dub?'Dübel':'',k.sv?'SV 20 E':'',k.nut?'Nut':''].filter(Boolean).join(' · ')||'keine',`
   ${chk('kr_nut','Rückwand in Nut (10 tief, 20 von hinten)',k.nut)}${chk('kr_dub','Dübel Ø8 an allen Stößen',k.dub)}${chk('kr_sv','Würth Systemverbinder SV 20 E',k.sv)}
   ${k.sv?inp('kr_svT','Gehäuse Ø20: Bohrtiefe',k.svT)+inp('kr_svX','Gehäusemitte von der Kante',k.svX)+inp('kr_svO','Bolzen zur Gehäuseseite versetzt',k.svO)+note('Für 19 mm: 14 tief, 9,5 von der Kante (16 mm: 12,5 und 8). Bolzenloch Ø5 in der Seite, 37 von vorn und hinten.'):''}`)}
- ${sec('besch','Beschläge',[k.topf?'Topfband':'',k.lr!=='aus'?'Bodenträger':'',k.griff==='b'?'Griffe':''].filter(Boolean).join(' · ')||'keine',`
+ ${sec('besch','Beschläge',[k.topf?'Topfband':'',k.lr!=='aus'?'Bodenträger':'',k.griff==='b'?'Griffe':k.griff==='p'?'Push-to-open':''].filter(Boolean).join(' · ')||'keine',`
   ${chk('kr_topf','Topfbänder Ø35 (Blum) mit Montageplatten',k.topf)}
   ${sel('kr_lr','Bodenträger',k.lr,[['boden','3 Löcher je Einlegeboden'],['voll','Lochreihe durchgehend'],['aus','keine Löcher']])}
   ${k.lr!=='aus'?inp('kr_btD','Bohr-Ø mm',k.btD)+inp('kr_btT','Bohrtiefe mm',k.btT)+inp('kr_btA','Lochmitte unter Boden mm',k.btA)+note('Voreingestellt für Häfele „Jimmy“ (Bohr-Ø 4). Löcher 37 mm von vorn und hinten.'):''}
-  ${sel('kr_griff','Griffe',k.griff,[['n','keine'],['b','Bügelgriff']])}
-  ${k.griff==='b'?inp('kr_grA','Lochabstand',k.grA)+inp('kr_grR','Abstand zur Türkante',k.grR)+inp('kr_grO','Abstand oben/unten',k.grO):''}`)}
+  ${sel('kr_griff','Griffe',k.griff,[['n','keine'],['b','Bügelgriff'],['p','keine – Push-to-open (Blum TIP-ON)']])}
+  ${k.griff==='p'?note('Türen: Topfbänder ohne Federung + TIP-ON mit Adapterplatte (geschraubt, keine Bohrung). Schubkästen: TANDEM in der TIP-ON-Ausführung + Synchronisation. Die Klappe (Lift 90°) bleibt mit Griff – Bestellnummern mit dem Blum-Katalog prüfen.'):''}${k.griff==='b'?inp('kr_grA','Lochabstand',k.grA)+inp('kr_grR','Abstand zur Türkante',k.grR)+inp('kr_grO','Abstand oben/unten',k.grO):''}`)}
  ${sec('sock','Sockel',k.sockel?de(k.sh)+' mm hoch':'ohne',`${chk('kr_sockel','Sockel unter den stehenden Korpussen',k.sockel)}${k.sockel?inp('kr_sh','Sockelhöhe mm',k.sh)+inp('kr_sr','Rücksprung mm',k.sr):''}`)}`;
  $('kpform').querySelectorAll('details.kpsec').forEach(d=>d.addEventListener('toggle',()=>{d.open?openSec.add(d.dataset.sec):openSec.delete(d.dataset.sec)}));
  $('kpform').querySelectorAll('[data-kpcab]').forEach(bt=>bt.onclick=()=>{cur=+bt.dataset.kpcab;pick=null;refresh()});

@@ -755,6 +755,13 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  ok((await clashes())===0,'Mittlere Tür mit Band links: keine Bohrungen treffen sich');
  await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Push-to-open (v47)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.evaluate(()=>{const k=KORPUS.state;k.topf=true;k.griff='p';k.cabs.push(Object.assign(JSON.parse(JSON.stringify(k.cabs[0])),{front:'s',mw:[],nm:0,eb:[]}));KORPUS.refresh()});
+ r=await p.evaluate(()=>{const ps=KORPUS.parts();return{g:ps.filter(q=>/^Griff/.test(q.name)).length,h:[...ps.hw].map(([n,o])=>n+'='+o.n).join('|'),bad:ps.filter(q=>q.isFront).some(q=>q.holes.some(h=>h.d===5))}});
+ ok(r.g===0&&!r.bad&&/TIP-ON für Türen.*=2/.test(r.h)&&/ohne Federung=4/.test(r.h)&&/TANDEM 560H TIP-ON/.test(r.h)&&/Synchronisation=3/.test(r.h),'Push-to-open: keine Griffe/Griff-Löcher, TIP-ON je Tür, Bänder ohne Feder, TANDEM TIP-ON + Synchronisation',JSON.stringify(r));
+ r=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(KORPUS.state));return KORPUS.clean(s).griff});ok(r==='p','Push-to-open bleibt beim Speichern/Laden');
+ await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
