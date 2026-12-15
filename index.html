@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Origin CAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=50">
-<link rel="icon" href="icon.svg?v=50" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=50">
+<link rel="manifest" href="manifest.webmanifest?v=51">
+<link rel="icon" href="icon.svg?v=51" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=51">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 /* Schrift IBM Plex liegt im Projekt (SIL Open Font License, fonts/OFL.txt) – nichts wird von fremden Servern geladen */
@@ -422,6 +422,17 @@ button,input,select{font:inherit;color:inherit}
  </section>
  <div class="row"><button class="btn pri" data-close>Alles klar</button></div>
 </div></div>
+<div class="dlg" id="dPrint"><div class="box" style="max-width:520px">
+ <h3>Drucken / PDF</h3>
+ <div class="pr"><label for="prP">Projekt</label><input id="prP" type="text" autocomplete="off" maxlength="120"></div>
+ <div class="pr"><label for="prK">Kunde / Bauvorhaben</label><input id="prK" type="text" autocomplete="off" maxlength="120"></div>
+ <div class="pr"><label for="prM">Material</label><input id="prM" type="text" autocomplete="off" maxlength="120" placeholder="z. B. Multiplex Birke 18"></div>
+ <div class="pr"><label for="prB">Bemerkung</label><input id="prB" type="text" autocomplete="off" maxlength="120"></div>
+ <div class="pr"><label for="prPap">Papier</label><select id="prPap"><option>A4</option><option>A3</option></select></div>
+ <div class="pr"><label for="prSc">Maßstab</label><select id="prSc"><option value="0">an die Seite anpassen</option><option value="1">1:1</option><option value="2">1:2</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="50">1:50</option></select></div>
+ <p class="muted" id="prHint"></p><p class="muted">Der Plankopf wird mit der Zeichnung gespeichert. Für eine PDF im Druckfenster „Als PDF speichern“ wählen. Damit 1:1 stimmt, im Druckfenster „Tatsächliche Größe“ / 100 % einstellen.</p>
+ <div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="prOk">Drucken</button></div>
+</div></div>
 <div class="dlg" id="dSaveAs"><div class="box" style="max-width:480px">
  <h3>Speichern unter</h3>
  <div class="pr"><label for="saName">Dateiname</label><input id="saName" type="text" autocomplete="off"></div>
@@ -519,14 +530,14 @@ button,input,select{font:inherit;color:inherit}
  <div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn" id="newSave">Vorher speichern</button><button class="btn pri" id="newB">Leeren</button></div>
 </div></div>
 
-<script src="vendor/clipper.js?v=50"></script>
-<script src="font.js?v=50"></script>
-<script src="vendor/earcut.min.js?v=50"></script>
-<script src="view3d.js?v=50"></script>
-<script src="cad.js?v=50"></script>
-<script src="korpus.js?v=50"></script>
-<script src="csg.js?v=50"></script>
-<script src="raum.js?v=50"></script>
-<script src="start.js?v=50"></script>
+<script src="vendor/clipper.js?v=51"></script>
+<script src="font.js?v=51"></script>
+<script src="vendor/earcut.min.js?v=51"></script>
+<script src="view3d.js?v=51"></script>
+<script src="cad.js?v=51"></script>
+<script src="korpus.js?v=51"></script>
+<script src="csg.js?v=51"></script>
+<script src="raum.js?v=51"></script>
+<script src="start.js?v=51"></script>
 </body>
 </html>

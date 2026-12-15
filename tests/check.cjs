@@ -719,7 +719,7 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
 
  console.log('Drucken ohne Pop-up (v43)');
  await fresh();await p.evaluate(()=>{window.__printed=0;window.print=()=>{window.__printed++}});await C('R','0;0','@200;100');await p.keyboard.press('Escape');
- await p.evaluate(()=>__cad.act('drucken'));await p.waitForTimeout(200);r=await p.evaluate(()=>({n:window.__printed,svg:!!document.querySelector('#printArea svg'),page:/@page/.test(document.getElementById('printStyle').textContent)}));ok(r.n===1&&r.svg&&r.page,'Zeichnung drucken: ohne Pop-up, Inhalt in der Seite',JSON.stringify(r));
+ await p.evaluate(()=>__cad.act('drucken'));await p.click('#prOk');await p.waitForTimeout(200);r=await p.evaluate(()=>({n:window.__printed,svg:!!document.querySelector('#printArea svg'),page:/@page/.test(document.getElementById('printStyle').textContent)}));ok(r.n===1&&r.svg&&r.page,'Zeichnung drucken: ohne Pop-up, Inhalt in der Seite',JSON.stringify(r));
  await p.click('.mbtn[data-a="korpus"]');await p.click('[data-kp="nest"]');await p.click('[data-kpn="print"]');await p.waitForTimeout(200);
  r=await p.evaluate(()=>({n:window.__printed,h:document.querySelector('#printArea h2').textContent,sheets:document.querySelectorAll('#printArea .kpsheet svg').length,css:/#printArea \.kpsheet/.test(document.getElementById('printStyle').textContent)}));ok(r.n===2&&/Zuschnittplan/.test(r.h)&&r.sheets>0&&r.css,'Zuschnittplan drucken: Platten im Druckbereich',JSON.stringify(r));
  await p.keyboard.press('Escape');await p.click('[data-kp="list"]');await p.click('[data-kpl="print"]');await p.waitForTimeout(200);r=await p.evaluate(()=>({n:window.__printed,t:!!document.querySelector('#printArea table')}));ok(r.n===3&&r.t,'Stückliste drucken',JSON.stringify(r));
@@ -793,6 +793,18 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=await p.evaluate(()=>{const c=KORPUS.clean(JSON.parse(JSON.stringify(KORPUS.state)));return c.cabs[0].hh});ok(r===800,'Schräge bleibt beim Speichern');
  await p.fill('#kc_hh','1200');await p.press('#kc_hh','Enter');r=await p.evaluate(()=>[KORPUS.state.cabs[0].hh,!!KORPUS.parts().find(q=>q.name==='Deckel')].join());ok(r===',true','Höhe hinten = Höhe: wieder gerade',r);
  await p.click('[data-kp="close"]');await fresh();
+
+ console.log('Plankopf und Maßstab (v51)');
+ await fresh();await p.evaluate(()=>{__cad.S.ents.push({id:9001,t:'pline',ly:'Kontur',pts:[[0,0],[600,0],[600,400],[0,400]],closed:true});__cad.S.nid=9002});
+ await p.evaluate(()=>__cad.act('drucken'));await p.fill('#prK','Küche Muster');await p.fill('#prM','Multiplex 18');await p.selectOption('#prSc','5');
+ r=await p.evaluate(()=>document.getElementById('prHint').textContent);ok(/1:5/.test(r),'Druck-Dialog nennt den größten passenden Maßstab',r);
+ await p.click('#prOk');await p.waitForTimeout(200);
+ r=await p.evaluate(()=>({k:document.querySelector('#printArea .pk').textContent,w:document.querySelector('#printArea svg').getAttribute('style'),kopf:__cad.S.kopf}));
+ ok(/Küche Muster/.test(r.k)&&/Multiplex 18/.test(r.k)&&/1:5/.test(r.k)&&/width:\d+(\.\d+)?mm/.test(r.w)&&r.kopf&&r.kopf.k==='Küche Muster','Plankopf mit Kunde, Material, Maßstab 1:5 – Zeichnung in echter Größe (mm)',JSON.stringify(r));
+ await p.evaluate(()=>__cad.act('drucken'));await p.selectOption('#prSc','1');await p.click('#prOk');await p.waitForTimeout(200);
+ r=await p.evaluate(()=>document.querySelector('#printArea .pk').textContent);ok(/1:5/.test(r)&&!/1:1\b/.test(r),'Zu großer Maßstab 1:1 → passender 1:5',r);
+ r=await p.evaluate(()=>{const s=JSON.stringify(__cad.S);return!!s&&JSON.parse(s).kopf.m});ok(r==='Multiplex 18','Plankopf wird mit der Zeichnung gespeichert');
+ await fresh();
 
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
