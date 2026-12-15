@@ -27,7 +27,7 @@ function clean(o){if(!o||typeof o!=='object'||!Array.isArray(o.cabs))return null
  for(const f in RNG)k[f]=clampN(k[f],RNG[f][0],RNG[f][1]);
  k.lr=['boden','voll','aus'].includes(o.lr)?o.lr:d.lr;k.griff=['n','b','p'].includes(o.griff)?o.griff:d.griff;for(const f of['matK','matF','matR'])k[f]=MATS.some(m=>m[0]===o[f])?o[f]:'';
  const pts=a=>(Array.isArray(a)?a:[]).slice(0,60).filter(q=>q&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y}));
- k.cabs=o.cabs.slice(0,50).map(c=>{const n=newCab();if(!c||typeof c!=='object')return n;for(const f of['b','h','d','zo','sfh','sn','nm','nf','ne','bw'])if(fin(c[f]))n[f]=c[f];n.front=FRONTS.includes(c.front)?c.front:'2';n.nm=clampN(Math.round(n.nm),0,6);n.nf=clampN(Math.round(n.nf),0,12);n.ne=clampN(Math.round(n.ne),0,12);
+ k.cabs=o.cabs.slice(0,50).map(c=>{const n=newCab();if(!c||typeof c!=='object')return n;for(const f of['b','h','d','zo','sfh','sn','nm','nf','ne','bw','hh'])if(fin(c[f]))n[f]=c[f];n.front=FRONTS.includes(c.front)?c.front:'2';n.nm=clampN(Math.round(n.nm),0,6);n.nf=clampN(Math.round(n.nf),0,12);n.ne=clampN(Math.round(n.ne),0,12);
   if(fin(c.ox))n.ox=clampN(c.ox,0,20000);if(c.aus&&typeof c.aus==='object'&&['s','k'].includes(c.aus.typ)&&fin(c.aus.w)&&fin(c.aus.d))n.aus={typ:c.aus.typ,w:clampN(c.aus.w,50,2000),d:clampN(c.aus.d,50,1000)};if(c.sa&&typeof c.sa==='object'&&fin(c.sa.w)&&fin(c.sa.h)&&c.sa.w>0&&c.sa.h>0)n.sa={w:clampN(c.sa.w,10,3000),h:clampN(c.sa.h,5,300)};if(typeof c.fs==='string'&&/^[lr]{1,7}$/.test(c.fs))n.fs=c.fs;n.mw=(Array.isArray(c.mw)?c.mw:[]).slice(0,20).filter(fin);n.fb=pts(c.fb);n.eb=pts(c.eb);n.ks=pts(c.ks);return n});if(!k.cabs.length)k.cabs=[newCab()];tidy(k);return k}
 const K=()=>{const s=S();if(!s.korpus)s.korpus=DEF();for(const f in BT)if(s.korpus[f]==null)s.korpus[f]=BT[f];for(const c of s.korpus.cabs){if(!c.ks)c.ks=[];if(c.zo==null)c.zo=0;if(c.sfh==null)c.sfh=140}return s.korpus};
 const num=v=>Math.round(v*100)/100,de=v=>String(num(v)).replace('.',',');
@@ -63,7 +63,7 @@ function tidy(k){for(const c of k.cabs){c.b=clampN(c.b,150,3000);c.h=clampN(c.h,
   if(c.front==='s'){c.mw=[];c.nm=0;c.fb=[];c.eb=[];c.ks=[]}
   if(c.front[0]==='m'){c.mw=[];c.nm=0;c.sfh=clampN(c.sfh||140,80,Math.max(80,c.h-300));const top=c.h-c.sfh-2*k.fuge-40;for(const l of[c.fb,c.eb])for(const q of l)q.y=Math.min(q.y,num(top-k.t));for(const q of c.ks)q.y=Math.min(q.y,num(top));
    /* unter dem Schubkasten (und ohne Mittelwand) können Böden aufeinander liegen: doppelte entfernen */const dd=l=>l.filter((q,i)=>!l.slice(0,i).some(o=>Math.abs(o.y-q.y)<k.t));c.fb=dd(c.fb);c.eb=dd(c.eb).filter(q=>!c.fb.some(o=>Math.abs(o.y-q.y)<k.t));c.ks=dd(c.ks)}
-  if(c.front[0]!=='m'&&c.front!=='s')c.nm=c.mw.length;c.zo=clampN(c.zo||0,0,2600);if(c.front==='bl'||c.front==='br')c.bw=num(clampN(c.bw||Math.max(100,c.b-450),60,Math.max(60,c.b-200)));c.sn=clampN(Math.round(c.sn)||1,1,8)}}
+  if(c.front[0]!=='m'&&c.front!=='s')c.nm=c.mw.length;c.zo=clampN(c.zo||0,0,2600);if(c.hh!=null){c.hh=num(clampN(c.hh,Math.min(c.h,4*k.t+60),c.h));if(c.hh>=c.h-0.5||c.front==='k')delete c.hh}if(c.front==='bl'||c.front==='br')c.bw=num(clampN(c.bw||Math.max(100,c.b-450),60,Math.max(60,c.b-200)));c.sn=clampN(Math.round(c.sn)||1,1,8)}}
 
 /* ----- Teile erzeugen ----- */
 function dubPos(len){const steps=Math.floor((len-64)/32);if(steps<1)return[num(len/2)];const n=Math.max(2,Math.round(steps*32/192)+1),o=[];for(let i=0;i<n;i++)o.push(32+32*Math.round(i*steps/(n-1)));return[...new Set(o)]}
@@ -73,28 +73,30 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
  /* Beschläge zählen: Name → Stück */const HW=new Map(),hw=(name,n,note)=>{if(!(n>0))return;const o=HW.get(name)||{n:0,note:note||''};o.n+=n;HW.set(name,o)};out.hw=HW;
  const mk=(ci,name,W,H,T,o,u,v,x={})=>{const p=Object.assign({ci,name,W:num(W),H:num(H),T,o,u,v,holes:[],grooves:[],ticks:[],tint:[1,1,1]},x);p.matId=p.rod?'':p.isFront?k.matF:p.mat==='Rückwand'?k.matR:k.matK;if(p.matId)p.tint=p.name.startsWith('Sockel')?[0.8,0.8,0.8]:[1,1,1];out.push(p);return p};
  k.cabs.forEach((c,ci)=>{x0=cabX(k,ci);const z0=cz(k,c),dE=k.nut?c.d-k.na-k.rw:c.d,svs=k.sv&&dE>=140?[37,dE-37]:[],xs=!k.dub?[]:svs.length?dubSv(dE):dubPos(dE),xs0=xs,svs0=svs;
-  const SL=mk(ci,'Seite links',c.d,c.h,t,[x0,0,z0],[0,1,0],[0,0,1],{front:'x0'}),SR=mk(ci,'Seite rechts',c.d,c.h,t,[x0+c.b,c.d,z0],[0,-1,0],[0,0,1],{front:'xW'});
-  const BO=mk(ci,'Boden',c.b-2*t,c.d,t,[x0+t,0,z0],[1,0,0],[0,1,0],{front:'y0'}),DE=mk(ci,'Deckel',c.b-2*t,c.d,t,[x0+t,c.d,z0+c.h],[1,0,0],[0,-1,0],{front:'yH'});
+  /* Dachschräge (c.hh = Höhe hinten): Seiten schräg geschnitten, Deckel liegt schräg zwischen den Seiten. zTop = Oberkante in Tiefe y, zIn = Unterseite Deckel, sD = Lage im Deckel (von hinten, entlang der Schräge) */
+  const sl=c.hh!=null&&c.hh<c.h-0.5,ang=sl?Math.atan2(c.h-c.hh,c.d):0,ca=Math.cos(ang),sa=Math.sin(ang),zTop=y=>c.h-(sl?(c.h-c.hh)*y/c.d:0),zIn=y=>zTop(y)-t/ca,sD=y=>(c.d-y)/ca;
+  const SL=mk(ci,'Seite links',c.d,c.h,t,[x0,0,z0],[0,1,0],[0,0,1],{front:'x0',...(sl?{poly:[[0,0],[c.d,0],[c.d,num(c.hh)],[0,c.h]]}:{})}),SR=mk(ci,'Seite rechts',c.d,c.h,t,[x0+c.b,c.d,z0],[0,-1,0],[0,0,1],{front:'xW',...(sl?{poly:[[0,0],[c.d,0],[c.d,c.h],[0,num(c.hh)]]}:{})});
+  const BO=mk(ci,'Boden',c.b-2*t,c.d,t,[x0+t,0,z0],[1,0,0],[0,1,0],{front:'y0'}),DE=sl?mk(ci,'Deckel (schräg)',c.b-2*t,num(c.d/ca),t,[x0+t,c.d,z0+c.hh],[1,0,0],[0,-ca,sa],{front:'yH'}):mk(ci,'Deckel',c.b-2*t,c.d,t,[x0+t,c.d,z0+c.h],[1,0,0],[0,-1,0],{front:'yH'});
   const hole=(p,x,y,d,depth,back,mark,pin)=>p.holes.push({x:num(x),y:num(y),d,depth,back:!!back,...(mark?{mark:1}:{}),...(pin?{pin:1}:{})});
   /* Flächen, in die von links/rechts gebohrt wird: face(xKante, 'l'|'r') liefert Funktion (Tiefe, Höhe, Ø, Bohrtiefe) */
-  const walls=[...c.mw].sort((a,b)=>a-b).map(x=>({x,p:mk(ci,'Mittelwand',dE,c.h-2*t,t,[x0+x,0,z0+t],[0,1,0],[0,0,1],{front:'x0'})}));
+  const walls=[...c.mw].sort((a,b)=>a-b).map(x=>({x,p:mk(ci,'Mittelwand',dE,c.h-2*t,t,[x0+x,0,z0+t],[0,1,0],[0,0,1],{front:'x0',...(sl?{poly:[[0,0],[dE,0],[dE,num(zIn(dE)-t)],[0,num(zIn(0)-t)]]}:{})})}));
   const faceL=xEdge=>{if(Math.abs(xEdge-t)<1e-6)return(dp,z,d,dt,m,pin)=>hole(SL,dp,z,d,dt,false,m,pin);const w=walls.find(w=>Math.abs(w.x+t-xEdge)<1e-6);return w?(dp,z,d,dt,m,pin)=>hole(w.p,dp,z-t,d,dt,false,m,pin):()=>{}};
   const faceR=xEdge=>{if(Math.abs(xEdge-(c.b-t))<1e-6)return(dp,z,d,dt,m,pin)=>hole(SR,c.d-dp,z,d,dt,false,m,pin);const w=walls.find(w=>Math.abs(w.x-xEdge)<1e-6);return w?(dp,z,d,dt,m,pin)=>hole(w.p,dp,z-t,d,dt,true,m,pin):()=>{}};
   /* Dübel Boden/Deckel ↔ Seiten */
-  for(const zc of[t/2,c.h-t/2])for(const dx of xs){hole(SL,dx,zc,DUB_D,DUB_T);hole(SR,c.d-dx,zc,DUB_D,DUB_T)}
-  for(const dx of xs){BO.ticks.push({x:0,y:dx,e:'l'},{x:BO.W,y:dx,e:'r'});DE.ticks.push({x:0,y:c.d-dx,e:'l'},{x:DE.W,y:c.d-dx,e:'r'})}
+  for(const top of[0,1])for(const dx of xs){const zc=top?zTop(dx)-t/2/ca:t/2;hole(SL,dx,zc,DUB_D,DUB_T);hole(SR,c.d-dx,zc,DUB_D,DUB_T)}
+  for(const dx of xs){BO.ticks.push({x:0,y:dx,e:'l'},{x:BO.W,y:dx,e:'r'});DE.ticks.push({x:0,y:num(sD(dx)),e:'l'},{x:DE.W,y:num(sD(dx)),e:'r'})}
   /* Systemverbinder Boden/Deckel ↔ Seiten: Gehäuse innen im Boden (oben) und im Deckel (unten) */
-  for(const dx of svs){for(const[zc,sg]of[[t/2,1],[c.h-t/2,-1]]){hole(SL,dx,zc+sg*k.svO,SV_BD,k.svB);hole(SR,c.d-dx,zc+sg*k.svO,SV_BD,k.svB)}
-   for(const x of[k.svX,BO.W-k.svX]){hole(BO,x,dx,SV_D,k.svT);hole(DE,x,c.d-dx,SV_D,k.svT)}}
+  for(const dx of svs){for(const[zc,sg]of(sl?[[t/2,1]]:[[t/2,1],[c.h-t/2,-1]])){hole(SL,dx,zc+sg*k.svO,SV_BD,k.svB);hole(SR,c.d-dx,zc+sg*k.svO,SV_BD,k.svB)}
+   for(const x of[k.svX,BO.W-k.svX]){hole(BO,x,dx,SV_D,k.svT);if(!sl)hole(DE,x,c.d-dx,SV_D,k.svT)}}/* schräger Deckel: nur Dübel */
   /* Rückwand */
-  if(k.nut){SL.grooves.push({x:dE,y:-4,w:k.rw,h:c.h+8,depth:k.nt});SR.grooves.push({x:k.na,y:-4,w:k.rw,h:c.h+8,depth:k.nt});
-   BO.grooves.push({x:-4,y:dE,w:BO.W+8,h:k.rw,depth:k.nt});DE.grooves.push({x:-4,y:k.na,w:DE.W+8,h:k.rw,depth:k.nt});
-   mk(ci,'Rückwand',c.b-2*t+2*(k.nt-1),c.h-2*t+2*(k.nt-1),k.rw,[x0+t-(k.nt-1),dE+k.rw,z0+t-(k.nt-1)],[1,0,0],[0,0,1],{mat:'Rückwand',tint:[1.08,1.1,1.12]})}
-  else mk(ci,'Rückwand (aufgeschraubt)',c.b,c.h,k.rw,[x0,c.d+k.rw,z0],[1,0,0],[0,0,1],{mat:'Rückwand',tint:[1.08,1.1,1.12]});
+  if(k.nut){const gh=num(zTop(dE)+4);SL.grooves.push({x:dE,y:-4,w:k.rw,h:sl?gh+4:c.h+8,depth:k.nt});SR.grooves.push({x:k.na,y:-4,w:k.rw,h:sl?gh+4:c.h+8,depth:k.nt});
+   BO.grooves.push({x:-4,y:dE,w:BO.W+8,h:k.rw,depth:k.nt});DE.grooves.push({x:-4,y:num(k.na/ca),w:DE.W+8,h:num(k.rw/ca),depth:k.nt});
+   mk(ci,'Rückwand',c.b-2*t+2*(k.nt-1),sl?num(zIn(dE+k.rw)+(k.nt-1)-(t-(k.nt-1))):c.h-2*t+2*(k.nt-1),k.rw,[x0+t-(k.nt-1),dE+k.rw,z0+t-(k.nt-1)],[1,0,0],[0,0,1],{mat:'Rückwand',tint:[1.08,1.1,1.12]})}
+  else mk(ci,'Rückwand (aufgeschraubt)',c.b,sl?c.hh:c.h,k.rw,[x0,c.d+k.rw,z0],[1,0,0],[0,0,1],{mat:'Rückwand',tint:[1.08,1.1,1.12]});
   /* Mittelwände ↔ Boden/Deckel */
-  for(const w of walls)for(const dx of xs){hole(BO,w.x-t/2,dx,DUB_D,DUB_T);hole(DE,w.x-t/2,c.d-dx,DUB_D,DUB_T);w.p.ticks.push({x:dx,y:0,e:'b'},{x:dx,y:w.p.H,e:'t'})}
+  for(const w of walls)for(const dx of xs){hole(BO,w.x-t/2,dx,DUB_D,DUB_T);hole(DE,w.x-t/2,num(sD(dx)),DUB_D,DUB_T);w.p.ticks.push({x:dx,y:0,e:'b'},{x:dx,y:num(zIn(dx)-t),e:'t'})}
   /* feste Böden */
-  for(const s of c.fb){const f=compAt(c,k,s.x),p=mk(ci,'Fester Boden',f.x1-f.x0,dE,t,[x0+f.x0,dE,z0+s.y+t],[1,0,0],[0,-1,0],{front:'yH'}),L=faceL(f.x0),R=faceR(f.x1);/* Zeichnung zeigt die Unterseite */
+  for(const s of c.fb){if(sl&&s.y+t>zIn(dE)-1)out.warn.push(`Korpus ${ci+1}: Fester Boden auf ${de(s.y)} ragt hinten in die Schräge – tiefer setzen.`);const f=compAt(c,k,s.x),p=mk(ci,'Fester Boden',f.x1-f.x0,dE,t,[x0+f.x0,dE,z0+s.y+t],[1,0,0],[0,-1,0],{front:'yH'}),L=faceL(f.x0),R=faceR(f.x1);/* Zeichnung zeigt die Unterseite */
    /* liegt im Nachbarfach (hinter einer Mittelwand) ein fester Boden auf fast gleicher Höhe, wird in jedem zweiten Fach das Bohrbild um 16 mm versetzt –
       so treffen sich die Bohrungen von beiden Seiten der Wand nie, auch bei mehreren Mittelwänden */
    const cs=comps(c,k),fi=cs.findIndex(q=>Math.abs(q.x0-f.x0)<1e-6),nb=[cs[fi-1],cs[fi+1]].filter(Boolean),clash=fi%2===1&&c.fb.some(o=>o!==s&&Math.abs(o.y-s.y)<40&&nb.some(q=>Math.abs(compAt(c,k,o.x).x0-q.x0)<1e-6)),SH=v=>clash?(v+16<=dE-20?v+16:v-16):v,xs=xs0.map(SH),svs=svs0.map(SH);
@@ -102,10 +104,10 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
    for(const dx of svs){L(dx,s.y+t/2-k.svO,SV_BD,k.svB);R(dx,s.y+t/2-k.svO,SV_BD,k.svB);hole(p,k.svX,dE-dx,SV_D,k.svT);hole(p,p.W-k.svX,dE-dx,SV_D,k.svT)}}
   /* Einlegeböden + Lochreihen */
   const cols=[37,dE-37];
-  for(const s of c.eb){const f=compAt(c,k,s.x);hw('Bodenträger Ø'+de(k.btD)+' (Stift)',4,'4 je Einlegeboden');mk(ci,'Einlegeboden',f.x1-f.x0-2,dE-10,t,[x0+f.x0+1,10,z0+s.y],[1,0,0],[0,1,0],{front:'y0',tint:[1.04,1.04,1.04]});
-   if(k.lr==='boden'){const L=faceL(f.x0),R=faceR(f.x1);for(const dz of[-32,0,32]){const z=s.y-k.btA+dz;if(z<t+15||z>c.h-t-15)continue;for(const dp of cols){L(dp,z,k.btD,k.btT,0,1);R(dp,z,k.btD,k.btT,0,1)}}}}
+  for(const s of c.eb){const f=compAt(c,k,s.x),yE=sl?Math.min(dE,Math.floor((c.h-t/ca-s.y-t-3)*c.d/(c.h-c.hh))):dE;if(yE<120){out.warn.push(`Korpus ${ci+1}: Einlegeboden auf ${de(s.y)} passt nicht unter die Schräge.`);continue}if(yE<dE)out.warn.push(`Korpus ${ci+1}: Einlegeboden auf ${de(s.y)} wegen der Schräge nur ${de(yE-10)} tief.`);hw('Bodenträger Ø'+de(k.btD)+' (Stift)',4,'4 je Einlegeboden');mk(ci,'Einlegeboden',f.x1-f.x0-2,yE-10,t,[x0+f.x0+1,10,z0+s.y],[1,0,0],[0,1,0],{front:'y0',tint:[1.04,1.04,1.04]});
+   if(k.lr==='boden'){const L=faceL(f.x0),R=faceR(f.x1);for(const dz of[-32,0,32]){const z=s.y-k.btA+dz;if(z<t+15||z>c.h-t-15)continue;for(const dp of[37,yE-37]){L(dp,z,k.btD,k.btT,0,1);R(dp,z,k.btD,k.btT,0,1)}}}}
   if(k.lr==='voll')for(const f of comps(c,k)){const L=faceL(f.x0),R=faceR(f.x1),fix=c.fb.filter(s=>Math.abs(compAt(c,k,s.x).x0-f.x0)<1e-6);
-   for(let z=t+64;z<=c.h-t-64+1e-6;z+=32){if(fix.some(s=>z>s.y-12&&z<s.y+t+12))continue;for(const dp of cols){L(dp,z,k.btD,k.btT,0,1);R(dp,z,k.btD,k.btT,0,1)}}}
+   for(let z=t+64;z<=c.h-t-64+1e-6;z+=32){if(fix.some(s=>z>s.y-12&&z<s.y+t+12))continue;for(const dp of cols){if(sl&&z>zIn(dp)-64)continue;L(dp,z,k.btD,k.btT,0,1);R(dp,z,k.btD,k.btT,0,1)}}}
   /* Kleiderstangen: Stange in der Mitte der Tiefe, Lagermitte an den Seiten nur angezeichnet */
   for(const s of c.ks||[]){const f=compAt(c,k,s.x),D=k.ksD;hw('Kleiderstange Ø'+de(D)+', '+de(num(f.x1-f.x0-4))+' mm lang',1,'');hw('Stangenlager Ø'+de(D),2,'2 je Stange');mk(ci,'Kleiderstange Ø'+de(D),f.x1-f.x0-4,D,D,[x0+f.x0+2,dE/2+D/2,z0+s.y-D/2],[1,0,0],[0,0,1],{rod:true,mat:'Stange',tint:[0.9,0.95,1.05]});
    faceL(f.x0)(dE/2,s.y,D,0,1);faceR(f.x1)(dE/2,s.y,D,0,1)}
@@ -176,7 +178,7 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
  /* Dübel und Verbinder aus den fertigen Bohrungen zählen (Flächenloch = ein Dübel bzw. ein Verbinder) */
  {let nd=0,ns=0;for(const p of out)for(const h of p.holes){if(h.mark||h.pin)continue;if(h.d===DUB_D&&h.depth===DUB_T)nd++;else if(h.d===SV_D)ns++}hw('Holzdübel Ø8 × 35',nd,'geriffelt');hw('Systemverbinder (Gehäuse Ø20)',ns,'mit Bolzen')}
  /* Arbeitsplatte über den stehenden Korpussen bis 1000 mm Höhe (nicht über Hochschränken), mit Ausschnitten für Spüle und Kochfeld */
- if(k.ap){let run=null;const runs=[];k.cabs.forEach((c,i)=>{const X=cabX(k,i),top=cz(k,c)+c.h,ok=!(c.zo>0)&&top<=1000;if(!ok){run=null;return}if(run&&Math.abs(run.xb-X)<1e-6&&Math.abs(run.top-top)<1e-6){run.xb=X+c.b;run.dm=Math.max(run.dm,c.d);run.cs.push(i)}else{run={xa:X,xb:X+c.b,top,dm:c.d,cs:[i]};runs.push(run)}});
+ if(k.ap){let run=null;const runs=[];k.cabs.forEach((c,i)=>{const X=cabX(k,i),top=cz(k,c)+c.h,ok=!(c.zo>0)&&top<=1000&&c.hh==null;if(!ok){run=null;return}if(run&&Math.abs(run.xb-X)<1e-6&&Math.abs(run.top-top)<1e-6){run.xb=X+c.b;run.dm=Math.max(run.dm,c.d);run.cs.push(i)}else{run={xa:X,xb:X+c.b,top,dm:c.d,cs:[i]};runs.push(run)}});
   for(const r of runs){const yF=-(t+2)-k.apU,D=num(r.dm+(k.nut?0:k.rw)-yF),W=num(r.xb-r.xa),outs=[];
    for(const i of r.cs){const c=k.cabs[i];if(!c.aus)continue;const w=c.aus.w,d=c.aus.d,x=num(cabX(k,i)+c.b/2-w/2-r.xa),y=num(Math.max(50,(D-d)/2));if(w>c.b-2*t)out.warn.push(`Korpus ${i+1}: Ausschnitt ${de(w)} mm ist breiter als der Korpus innen (${de(c.b-2*t)} mm).`);if(y+d>D-40)out.warn.push(`Korpus ${i+1}: Ausschnitt ${de(d)} mm tief – hinten bleiben weniger als 40 mm Arbeitsplatte.`);outs.push({x,y:num(D-y-d),w,h:d,name:c.aus.typ==='s'?'Spüle':'Kochfeld'})}
    const p=mk(r.cs[0],'Arbeitsplatte',W,D,k.apT,[r.xa,yF+D,r.top+k.apT],[1,0,0],[0,-1,0],{mat:'Arbeitsplatte',tint:[1,1,1],front:'yH',...(outs.length?{outs}:{})});p.matId='';p.ci=-1;hw('Arbeitsplatte '+de(k.apT)+' mm, '+de(W)+' × '+de(D)+' mm',1,'Zuschnitt beim Händler oder mit der Origin')}}
@@ -238,6 +240,7 @@ function draw(){const c=cv(),k=K();if(!c.clientWidth)return;const dpr=window.dev
   for(const f of fronts(c,k)){if(f.typ==='b'){if(showFront){R(X+f.x,z0+f.z,f.w,f.h,'rgba(201,168,119,.18)','#e8d5b0',1.2);T('Blende',sx(X+f.x+f.w/2),sy(z0+f.z+f.h/2),'#e8d5b0')}continue}if(f.typ==='s'){R(X+f.x,z0+f.z,f.w,f.h,'rgba(201,168,119,.28)','#e8d5b0',1.2);const zc=z0+f.z+f.h/2;g.strokeStyle='#e8d5b0';g.lineWidth=2;g.beginPath();g.moveTo(sx(X+c.b/2-40),sy(zc));g.lineTo(sx(X+c.b/2+40),sy(zc));g.stroke()}
    else if(showFront&&f.typ==='k'){R(X+f.x,z0+f.z,f.w,f.h,null,'#e8d5b0',1.2,[7,5]);g.strokeStyle='rgba(232,213,176,.5)';g.lineWidth=1;g.setLineDash([3,5]);g.beginPath();g.moveTo(sx(X+f.x),sy(z0+f.z+f.h));g.lineTo(sx(X+f.x+f.w/2),sy(z0+f.z));g.lineTo(sx(X+f.x+f.w),sy(z0+f.z+f.h));g.stroke();g.setLineDash([])}
    else if(showFront){R(X+f.x,z0+f.z,f.w,f.h,null,'#e8d5b0',1.2,[7,5]);g.strokeStyle='rgba(232,213,176,.5)';g.lineWidth=1;g.setLineDash([3,5]);g.beginPath();const xh=X+(f.side==='l'?f.x:f.x+f.w),xo=X+(f.side==='l'?f.x+f.w:f.x);g.moveTo(sx(xh),sy(z0+f.z));g.lineTo(sx(xo),sy(z0+f.z+f.h/2));g.lineTo(sx(xh),sy(z0+f.z+f.h));g.stroke();g.setLineDash([])}}
+  if(c.hh!=null){g.strokeStyle='#ffb020';g.lineWidth=1.2;g.setLineDash([6,4]);g.beginPath();g.moveTo(sx(X),sy(z0+c.hh));g.lineTo(sx(X+c.b),sy(z0+c.hh));g.stroke();g.setLineDash([]);T('Schräge: hinten '+de(c.hh),sx(X+c.b/2),sy(z0+c.hh)+11,'#ffb020')}
   if(act){g.strokeStyle='#e5482d';g.lineWidth=2;g.strokeRect(sx(X)-3,sy(z0+c.h)-3,c.b*view.s+6,c.h*view.s+6)}
   {/* für alle Korpusse dieselbe Form, so kurz wie der schmalste es braucht */g.font='12.5px "IBM Plex Sans",system-ui,sans-serif';const F=[(i,d)=>'Korpus '+i+' · Tiefe '+d,(i,d)=>i+' · T '+d,i=>String(i)];if(ci===0)tForm=F.findIndex(fn=>k.cabs.every((q,i)=>g.measureText(fn(i+1,de(q.d))).width<=q.b*view.s-6));const tt=F[tForm<0?2:tForm](ci+1,de(c.d));T(tt,sx(X+c.b/2),sy(z0+c.h)-16,act?'#ff8a70':'#9aa3ad')}});
  for(const it of items(k)){const sel=pick&&pick.type===it.type&&pick.ci===it.ci&&pick.i===it.i,[x,z,w,h]=it.rect;
@@ -307,6 +310,7 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
   ${sel('kc_front','Front',c.front,[['n','Offen (keine Front)'],['l','1 Tür, Band links'],['r','1 Tür, Band rechts'],['2','2 Türen'],['s','Schubkästen (Blum TANDEM)'],['ml','Schubkasten oben + Tür links'],['mr','Schubkasten oben + Tür rechts'],['m2','Schubkasten oben + 2 Türen'],['f','Eine Tür je Fach (z. B. 3 Türen bei 2 Mittelwänden)'],['k','Klappe nach oben (Hettich Lift 90°)'],['bl','Eckschrank: Blende links, Tür rechts'],['br','Eckschrank: Blende rechts, Tür links']])}${c.front==='bl'||c.front==='br'?inp('kc_bw','Blendenbreite',c.bw)+note('Die Blende bleibt fest stehen – der Nachbarschrank stößt im rechten Winkel davor. Blendenbreite = Tiefe des Nachbarschranks + Front + etwas Luft für Griff und Tür.'):''}
   ${c.front[0]==='m'?inp('kc_sfh','Höhe Schubkastenfront',c.sfh):''}${c.front==='s'?inp('kc_sn','Schubkästen',c.sn)+tandemInfo(c,k):''}
   ${c.front==='f'?fronts(c,k).map((f,i)=>sel('kc_fs'+i,'Tür '+(i+1)+' Band',f.side,[['l','links'],['r','rechts']])).join(''):''}
+  ${c.front!=='k'?inp('kc_hh','Dachschräge: Höhe hinten (= Höhe: gerade)',c.hh!=null?c.hh:c.h)+(c.hh!=null?note('Seiten werden schräg geschnitten, der Deckel liegt schräg. Deckel-Vorder- und Hinterkante ggf. anfasen. Böden oben werden hinten gekürzt.'):''):''}
   ${inp('kc_zo','Unterkante über Boden',c.zo)}${note('0 = steht auf dem Boden bzw. Sockel. Für Hängeschränke die Höhe eintragen.')}
   ${sel('kc_lage','Lage',c.ox!=null?'frei':'reihe',[['reihe','In der Reihe (rechts neben dem vorigen)'],['frei','Frei – z. B. über einem Unterschrank']])}${c.ox!=null?inp('kc_ox','Abstand von links',c.ox):''}
   ${k.ap&&!(c.zo>0)&&c.h+cz(k,c)<=1000?sel('kc_aus','Ausschnitt Arbeitsplatte',c.aus?c.aus.typ:'',[['','keiner'],['s','Spüle'],['k','Kochfeld']])+(c.aus?inp('kc_ausw','Ausschnitt Breite',c.aus.w)+inp('kc_ausd','Ausschnitt Tiefe',c.aus.d)+note('Maße aus der Einbauanleitung von Spüle bzw. Kochfeld übernehmen. Der Ausschnitt sitzt mittig über dem Korpus.'):''):''}
@@ -336,7 +340,7 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
  const val=el=>{const v=pnum(el.value);if(v==null&&el.value.trim())msg(`„${el.value}“ ist keine Zahl – der alte Wert bleibt.`);return v},on=(id,fn)=>{const el=$(id);if(!el)return;el.addEventListener('change',()=>{$('kpmsg').textContent='';fn(el);refresh()});if(el.tagName==='INPUT'&&el.type==='text')el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()})};
  const set=(obj,f,min,max,after)=>el=>{const v=val(el);if(v==null)return;if(v<min||v>max)msg(`Erlaubt sind ${de(min)} bis ${de(max)} – auf ${de(clampN(v,min,max))} gesetzt.`);A.commit(()=>{obj[f]=clampN(v,min,max);after&&after();tidy(k)})};
  on('kc_b',set(c,'b',150,3000,()=>scaleX(c,k)));on('kc_h',set(c,'h',150,3000));on('kc_d',set(c,'d',120,1200));
- on('kc_front',el=>{const had=c.mw.length;A.commit(()=>{c.front=el.value;tidy(k)});if(had&&!c.mw.length)msg('Bei Schubkasten-Fronten gibt es keine Mittelwände – sie wurden entfernt.')});on('kc_zo',set(c,'zo',0,2600));on('kc_sfh',set(c,'sfh',80,600));on('kc_bw',set(c,'bw',60,2800));
+ on('kc_front',el=>{const had=c.mw.length;A.commit(()=>{c.front=el.value;tidy(k)});if(had&&!c.mw.length)msg('Bei Schubkasten-Fronten gibt es keine Mittelwände – sie wurden entfernt.')});on('kc_zo',set(c,'zo',0,2600));on('kc_sfh',set(c,'sfh',80,600));on('kc_bw',set(c,'bw',60,2800));on('kc_hh',el=>{const v=val(el);if(v==null)return;A.commit(()=>{if(v>=c.h-0.5)delete c.hh;else c.hh=v;tidy(k)});if(v<c.h-0.5&&c.hh!=null&&Math.abs(c.hh-v)>0.01)msg(`Auf ${de(c.hh)} gesetzt.`)});
  on('kc_ox',set(c,'ox',0,20000));on('kc_lage',el=>A.commit(()=>{if(el.value==='frei')c.ox=cabX(k,cur);else delete c.ox}));
  for(let i=0;i<7;i++)on('kc_fs'+i,el=>A.commit(()=>{const s=fronts(c,k).map(f=>f.side);s[i]=el.value;c.fs=s.join('')}));
  $('kc_over').onclick=()=>{const top=cz(k,c)+c.h,n=newCab({b:c.b,h:720,d:320,front:'2',ox:cabX(k,cur),zo:top<=1000?Math.max(1400,top+500):top,eb:[{x:c.b/2,y:360}]});A.commit(()=>{k.cabs.splice(cur+1,0,n);tidy(k)});cur++;pick=null;refresh();msg('Hängeschrank über Korpus '+cur+' gesetzt – Höhe über Boden und Abstand von links kannst du ändern.')};

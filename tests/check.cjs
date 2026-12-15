@@ -783,6 +783,17 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  await p.fill('#kc_bw','600');await p.press('#kc_bw','Enter');r=await p.evaluate(()=>KORPUS.parts().find(q=>/^Eckblende/.test(q.name)).W);ok(r===595.5,'Blendenbreite änderbar',String(r));
  await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Dachschräge (v50)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.evaluate(()=>{const c=KORPUS.state.cabs[0];Object.assign(c,{b:800,h:1200,d:600,mw:[400],nm:1,eb:[{x:200,y:600},{x:200,y:1000}],fb:[]});KORPUS.state.lr='voll';KORPUS.refresh();KORPUS.openAll()});
+ await p.fill('#kc_hh','800');await p.press('#kc_hh','Enter');
+ r=await p.evaluate(()=>{const ps=KORPUS.parts(),g=n=>ps.find(q=>q.name===n),sl=g('Seite links'),de=g('Deckel (schräg)'),eb=ps.filter(q=>q.name==='Einlegeboden').map(q=>q.H),rw=g('Rückwand'),mw=g('Mittelwand');
+  const top=y=>1200-400*y/600;return{hh:KORPUS.state.cabs[0].hh,poly:JSON.stringify(sl.poly),deL:de&&de.H,eb:eb.join(),rw:rw.H,mwp:JSON.stringify(mw.poly),bad:sl.holes.filter(h=>h.y>top(h.x)-5).length,warn:(ps.warn||[]).join(' ')}});
+ ok(r.hh===800&&r.poly==='[[0,0],[600,0],[600,800],[0,1200]]'&&Math.abs(r.deL-721.1)<0.1&&r.bad===0&&/nur/.test(r.warn),'Dachschräge 1200 vorn / 800 hinten: Seiten schräg, Deckel 721,1 lang, keine Bohrung über der Schräge, oberer Einlegeboden gekürzt',JSON.stringify(r));
+ ok((await clashes())===0,'Dachschräge: keine Bohrungen treffen sich');
+ r=await p.evaluate(()=>{const c=KORPUS.clean(JSON.parse(JSON.stringify(KORPUS.state)));return c.cabs[0].hh});ok(r===800,'Schräge bleibt beim Speichern');
+ await p.fill('#kc_hh','1200');await p.press('#kc_hh','Enter');r=await p.evaluate(()=>[KORPUS.state.cabs[0].hh,!!KORPUS.parts().find(q=>q.name==='Deckel')].join());ok(r===',true','Höhe hinten = Höhe: wieder gerade',r);
+ await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
