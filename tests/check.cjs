@@ -278,7 +278,7 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  await p.selectOption('#kc_typ','0');
  await p.click('[data-kp="list"]');r=await p.evaluate(()=>({rows:document.querySelectorAll('#kplT tr').length,sum:document.getElementById('kplsum').textContent}));ok(r.rows>10&&/m²/.test(r.sum),'Stückliste mit '+(r.rows-1)+' Zeilen und Flächen');
  const dl2=p.waitForEvent('download');await p.click('[data-kpsvg="0"]');const D2=await dl2,svgK=fs.readFileSync(await D2.path(),'utf8');
- ok(/Seite-links-560x720\.svg/.test(D2.suggestedFilename())&&/shaper:cutType="outside" shaper:cutDepth="19mm"/.test(svgK)&&(svgK.match(/cutType="pocket"/g)||[]).length>10&&/shaper:cutDepth="12mm"/.test(svgK)&&/shaper:cutDepth="10mm"/.test(svgK),'SVG je Teil: Seite mit Außenkontur 19, Dübeln 12 tief, Nut 10 tief',D2.suggestedFilename());
+ ok(/Seite-links-560x720\.svg/.test(D2.suggestedFilename())&&/shaper:cutType="outside" shaper:cutDepth="19.5mm"/.test(svgK)&&(svgK.match(/cutType="pocket"/g)||[]).length>10&&/shaper:cutDepth="12mm"/.test(svgK)&&/shaper:cutDepth="10mm"/.test(svgK),'SVG je Teil: Seite mit Außenkontur 19,5 (Stärke + 0,5), Dübeln 12 tief, Nut 10 tief',D2.suggestedFilename());
  r=await p.evaluate(()=>KORPUS.csv(',',true).split('\n').slice(0,2));ok(r[0]==='Length,Width,Qty,Material,Label,Enabled'&&/^720,560,1,W1000 19mm,Seite links,true$/.test(r[1]),'Liste für CutList Optimizer',r.join(' | '));
  await p.click('[data-kpl="draw"]');r=await p.evaluate(()=>({open:KORPUS.isOpen(),n:__cad.S.ents.length,sel:__cad.sel.size,ly:__cad.S.layers.map(l=>l.n).join(),kp:!!__cad.S.korpus}));
  ok(!r.open&&r.n>80&&r.sel===0&&/Rückseite/.test(r.ly),'„In die Zeichnung“: '+r.n+' Objekte gezeichnet, nichts vorgewählt',JSON.stringify(r));
@@ -716,6 +716,14 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=await p.evaluate(()=>{const S=RAUM.state;S.bodies.length=0;RAUM.addPrim('box');const b=S.bodies[0];b.kind='ext';Object.assign(b,{L:100,B:50,H:20,o:[0,0,0],poly:{outer:[[0,0],[100,0],[0,50]],holes:[]}});RAUM.select(b.id);RAUM.setMirCopy(false);RAUM.mirrorSel(0);return S.bodies[0].poly.outer.map(p=>p.join(',')).join(' ')});
  ok(r.includes('100,0')&&r.includes('100,50')&&r.includes('0,0'),'Formteil rot gespiegelt: Dreieck zeigt zur anderen Seite',r);
  await p.click('[data-rm="close"]');await fresh();
+
+ console.log('Drucken ohne Pop-up (v43)');
+ await fresh();await p.evaluate(()=>{window.__printed=0;window.print=()=>{window.__printed++}});await C('R','0;0','@200;100');await p.keyboard.press('Escape');
+ await p.evaluate(()=>__cad.act('drucken'));await p.waitForTimeout(200);r=await p.evaluate(()=>({n:window.__printed,svg:!!document.querySelector('#printArea svg'),page:/@page/.test(document.getElementById('printStyle').textContent)}));ok(r.n===1&&r.svg&&r.page,'Zeichnung drucken: ohne Pop-up, Inhalt in der Seite',JSON.stringify(r));
+ await p.click('.mbtn[data-a="korpus"]');await p.click('[data-kp="nest"]');await p.click('[data-kpn="print"]');await p.waitForTimeout(200);
+ r=await p.evaluate(()=>({n:window.__printed,h:document.querySelector('#printArea h2').textContent,sheets:document.querySelectorAll('#printArea .kpsheet svg').length,css:/#printArea \.kpsheet/.test(document.getElementById('printStyle').textContent)}));ok(r.n===2&&/Zuschnittplan/.test(r.h)&&r.sheets>0&&r.css,'Zuschnittplan drucken: Platten im Druckbereich',JSON.stringify(r));
+ await p.keyboard.press('Escape');await p.click('[data-kp="list"]');await p.click('[data-kpl="print"]');await p.waitForTimeout(200);r=await p.evaluate(()=>({n:window.__printed,t:!!document.querySelector('#printArea table')}));ok(r.n===3&&r.t,'Stückliste drucken',JSON.stringify(r));
+ await p.keyboard.press('Escape');await p.click('[data-kp="close"]');await fresh();
 
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});

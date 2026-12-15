@@ -193,10 +193,15 @@ Eigener Bereich (Knopf „3D-Modus“), Datei `raum.js`, Daten in `S.raum = {bod
 
 ## Spiegeln im 3D-Modus (v42, 07.12.2026)
 - Objektinfo „Spiegeln“: rote/grüne/blaue Achse durch die Körpermitte, „als Kopie daneben“ (Standard, 50 mm Abstand) oder an Ort und Stelle (`mirrorSel`, `mirrorBody`). Quader/Formteil/Freiform bleiben ihre Art (Formteil- und Fräsungs-Konturen gespiegelt, Rundungs-Kanten getauscht, Freiform-Dreiecke mit umgedrehtem Umlaufsinn); was sich nicht als einfacher Körper spiegeln lässt (Kegel oben/unten, Quader mit Rundung oder Fräsung oben/unten), wird Freiform.
-- Offen: Druck des Zuschnittplans (Noah: „kann nicht drucken“) – Ursache noch nicht geklärt; Plan: Druck ohne Pop-up-Fenster direkt aus der Seite.
+
+## Ausbauplan (mit Noah, 15.12.2026) – Reihenfolge B → C → D
+Erledigt dazu in v43: Außenkonturen der Planer-Teile **Plattenstärke + 0,5 mm** (Entscheidung Noah); **Drucken ohne Pop-up** für Zeichnung, Stückliste, Zuschnittplan und 3D (`printPage` in cad.js: Inhalt in `#printArea`, beim Drucken nur dieser sichtbar – geht am iPad, PC und als App).
+- **B Korpusplaner:** (5) Eckschrank (L-Form, Blindecke), Dachschräge · (6) Sockelblende mit Ausklinkung, Arbeitsplatte mit Ausschnitt (Spüle, Kochfeld) · (7) weitere Beschläge: Blum AVENTOS, Hettich Lift Basic, Push-to-open, Schubkasten-Innenteilung · (8) Beschlag-Liste zum Bestellen mit Stückzahl · (9) Kantenband in laufenden Metern je Dekor, Kosten je Korpus · dazu: Hängeschrank über Unterschrank, Bandseite der mittleren Türen wählbar.
+- **C Zeichnen & Origin:** (10) Fräsreihenfolge (Taschen vor Außenkontur) und Haltestege · (11) Nesting: Teile auf der Platte anordnen, eine SVG · (12) Bemaßungs-Stile (Kette, Ordinate), Plankopf für den Ausdruck · (13) Ebenen-Vorlagen, eigene Bauteil-Bibliothek (Griffe, Beschläge als Bohrbild).
+- **D 3D-Modus:** (14) Kanten unten/senkrecht abrunden, Fase · (15) Explosionsansicht, Montage-Reihenfolge · (16) Maserung/Geflecht als Bild · (17) iPad-Knöpfe für Achse/Richtung · (18) 3D-Teile zurück ins Zeichenprogramm.
+- **Später (E):** eigene Domain, Projekte in der Cloud, Test an der echten Origin (Testdatei vorbereiten).
 
 ## Ideen / offen
-- **Entscheidung Noah:** Außenkonturen aus dem Korpusplaner mit Tiefe = Plattenstärke (jetzt) oder Stärke + 0,5 mm?
 - iPad ohne Tastatur im 3D-Modus: Knöpfe Rot/Grün/Blau für Verschiebe-Richtung und Drehachse (bisher Pfeiltasten).
 - iPad: Bildschirmtastatur nach getippter Eingabe offen lassen (nicht prüfbar ohne iPad).
 - SVG-Fenster: statt Häkchen zwei Knöpfe „Alles speichern“ / „Nur Gewählte“ (Geschmackssache).

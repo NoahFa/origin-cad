@@ -171,7 +171,7 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
 
 /* ----- Einzelteil als Zeichnung (für die Origin) ----- */
 function partEnts(p,qty){const es=[],tool=S().def.tool;
- es.push({t:'pline',ly:'Kontur',pts:[[0,0],[p.W,0],[p.W,p.H],[0,p.H]],closed:true,rect:true,ct:'outside',cd:p.T,th:p.T});
+ es.push({t:'pline',ly:'Kontur',pts:[[0,0],[p.W,0],[p.W,p.H],[0,p.H]],closed:true,rect:true,ct:'outside',cd:num(p.T+0.5),th:p.T});/* Außenkontur 0,5 mm tiefer als die Platte: sicher durch (Noah, 15.12.2026) */
  for(const g of p.grooves)es.push({t:'pline',ly:'Kontur',pts:[[g.x,g.y],[g.x+g.w,g.y],[g.x+g.w,g.y+g.h],[g.x,g.y+g.h]],closed:true,rect:true,ct:'pocket',cd:g.depth,...(tool>Math.min(g.w,g.h)?{tool:Math.min(6,Math.min(g.w,g.h))}:{})});
  for(const h of p.holes){if(h.mark){es.push({t:'circle',ly:'Hilfslinien',c:[h.x,h.y],r:h.d/2,ct:'guide'},{t:'line',ly:'Hilfslinien',a:[h.x-h.d,h.y],b:[h.x+h.d,h.y],ct:'guide'},{t:'line',ly:'Hilfslinien',a:[h.x,h.y-h.d],b:[h.x,h.y+h.d],ct:'guide'});continue}
   if(h.back)es.push({t:'circle',ly:'Rückseite',c:[h.x,h.y],r:h.d/2,ct:'guide'});else es.push({t:'circle',ly:'Kontur',c:[h.x,h.y],r:h.d/2,ct:'pocket',cd:h.depth,...(tool<h.d-1e-9?{}:{tool:3})})}
@@ -345,8 +345,8 @@ function openList(){const k=K(),rows=list(k),kb=k.kb>0;
  $('dKpl').classList.add('open')}
 function csv(sep,cut){let rows=list(K());if(cut)rows=rows.filter(r=>!r.p.rod);if(cut)return'Length,Width,Qty,Material,Label,Enabled\n'+rows.map(r=>[Math.max(r.p.cW,r.p.cH),Math.min(r.p.cW,r.p.cH),r.n,(r.p.matId?r.p.matId+' ':'')+r.p.T+'mm',r.p.name,'true'].join(',')).join('\n')+'\n';
  return'﻿Nr;Teil;Länge;Breite;Stärke;Zuschnitt Länge;Zuschnitt Breite;Kante;Material;Stück;Korpus\n'+rows.map((r,i)=>[i+1,r.p.name,de(Math.max(r.p.W,r.p.H)),de(Math.min(r.p.W,r.p.H)),de(r.p.T),de(Math.max(r.p.cW,r.p.cH)),de(Math.min(r.p.cW,r.p.cH)),r.p.kbTxt,matTxt(r.p),r.n,[...r.cabs].join(' ')].join(sep)).join('\n')+'\n'}
-function printList(){const w=window.open('','_blank');if(!w){msg('Das Druckfenster wurde vom Browser blockiert.');return}
- w.document.write(`<!doctype html><meta charset="utf-8"><title>Stückliste</title><style>body{font:14px system-ui,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px 8px;text-align:left}td:last-child,th:last-child{display:none}</style><h2>Stückliste ${A.esc(A.baseName())}</h2>${$('kplT').outerHTML}<p>${A.esc($('kplsum').textContent)}</p>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+function printList(){const printPage=A.printPage;
+ printPage(`Stückliste`,`body{font:14px system-ui,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px 8px;text-align:left}td:last-child,th:last-child{display:none}`,`<h2>Stückliste ${A.esc(A.baseName())}</h2>${$('kplT').outerHTML}<p>${A.esc($('kplsum').textContent)}</p>`)}
 /* Fingerabdruck der Planer-Teile in der Zeichnung (erkennt Verschieben, Ändern, Kopieren) */
 const kpSig=es=>{const s=JSON.stringify(es.map(({id,...r})=>r));let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0)+':'+es.length};
 function toDrawing(how){const rows=list(K()).filter(r=>!r.p.rod),all=[];let x=0,y=0,rowH=0;const b=A.pristine?null:A.bbox(S().ents.filter(e=>e.src!=='kp'||how==='add')),bx=b?b[2]+150:0,by=b?b[1]:0;
@@ -382,8 +382,8 @@ function nestHTMLOf(n){let h='';
  if(n.misfit.length)h+=`<div class="warn">Passt auf keine Platte: ${[...new Set(n.misfit.map(q=>`${A.esc(q.name)} ${de(q.w)} × ${de(q.h)}`))].join(', ')}</div>`;
  return h||'<p class="muted">Keine Teile.</p>'}
 function openNest(){const k=K();for(const f of['plL','plB','kerf','rand'])$('kn_'+f).value=de(k[f]);$('kpnBody').innerHTML=nestHTML();$('dKpn').classList.add('open')}
-function printNest(){const w=window.open('','_blank');if(!w){msg('Das Druckfenster wurde vom Browser blockiert.');return}const k=K();
- w.document.write(`<!doctype html><meta charset="utf-8"><title>Zuschnittplan</title><style>@page{size:A4 landscape;margin:10mm}body{font:11pt Arial,sans-serif;margin:0}h4{margin:14px 0 4px}.kpsheet{page-break-inside:avoid;margin-bottom:10px}.muted{color:#555;font-size:9.5pt}svg{max-height:150mm}.warn{border:1px solid #c00;padding:6px}</style><h2 style="margin:0">Zuschnittplan ${A.esc(A.baseName())}</h2><p class="muted">Rohplatte ${de(k.plL)} × ${de(k.plB)} mm · Sägeblatt ${de(k.kerf)} mm · Besäumrand ${de(k.rand)} mm · Nummern = Nr. in der Stückliste · Länge der Teile läuft in Plattenlänge</p>${nestHTML()}`);w.document.close();w.focus();setTimeout(()=>w.print(),350)}
+function printNest(){const printPage=A.printPage;const k=K();
+ printPage(`Zuschnittplan`,`@page{size:A4 landscape;margin:10mm}body{font:11pt Arial,sans-serif;margin:0}h4{margin:14px 0 4px}.kpsheet{page-break-inside:avoid;margin-bottom:10px}.muted{color:#555;font-size:9.5pt}svg{max-height:150mm}.warn{border:1px solid #c00;padding:6px}`,`<h2 style="margin:0">Zuschnittplan ${A.esc(A.baseName())}</h2><p class="muted">Rohplatte ${de(k.plL)} × ${de(k.plB)} mm · Sägeblatt ${de(k.kerf)} mm · Besäumrand ${de(k.rand)} mm · Nummern = Nr. in der Stückliste · Länge der Teile läuft in Plattenlänge</p>${nestHTML()}`)}
 
 /* ----- Fenster ----- */
 const isOpen=()=>$('kp').classList.contains('open');
