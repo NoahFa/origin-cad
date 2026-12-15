@@ -210,6 +210,7 @@ Erledigt in v53 (Prüfberichte 15.12.2026): schräger Deckel – Bohrungen/Nut v
 - **C Zeichnen & Origin:** (10) Fräsreihenfolge (Taschen vor Außenkontur) und Haltestege · (11) Nesting: Teile auf der Platte anordnen, eine SVG · (12) Bemaßungs-Stile (Kette, Ordinate), Plankopf für den Ausdruck · (13) Ebenen-Vorlagen, eigene Bauteil-Bibliothek (Griffe, Beschläge als Bohrbild).
 Erledigt in v54: **Einsenken wie SketchUp** – Rechteck/Kreis auf einem Körper gezeichnet und hineingedrückt (`sinkHost` in `commitPush`): gerader Quader/Formteil von oben → Fräsung `cuts` (bleibt änderbar, „Fräsungen entfernen“); sonst Boolesch abziehen (`doBool`). Test-Zugang `RAUM._push`.
 Erledigt in v55: **Fase und Rundung unten** – `rnd.u` (auch untere Kanten), `rnd.f` (Fase statt Rundung), Häkchen „auch unten“ / „Fase statt Rundung“; Fräsen aus der Zeichnung bei Fase/unterer Rundung noch gesperrt. Sicherheit (Prüfbericht): ZIP stückweise entpacken und echte Größe zählen (ZIP-Bombe), Drucktitel nicht doppelt maskiert, gemeinsames Punkte-Budget für 3D-Fräsungen (`gcut`).
+Erledigt in v56: **Explosionsansicht** im Korpusplaner-3D – Häkchen „Auseinander“ (`explode` in `model3`: Teile rücken 45 % vom Korpus-Mittelpunkt weg, Fronten 150 mm nach vorn).
 - **D 3D-Modus:** (14) Kanten unten/senkrecht abrunden, Fase · (15) Explosionsansicht, Montage-Reihenfolge · (16) Maserung/Geflecht als Bild · (17) iPad-Knöpfe für Achse/Richtung · (18) 3D-Teile zurück ins Zeichenprogramm.
 - **Später (E):** eigene Domain, Projekte in der Cloud, Test an der echten Origin (Testdatei vorbereiten).
 

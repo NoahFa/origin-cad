@@ -7,7 +7,7 @@ const A=window.__cad.kp,$=id=>document.getElementById(id),S=()=>window.__cad.S;
 const newCab=(o={})=>Object.assign({zo:0,sfh:140,b:600,h:720,d:560,ks:[],mw:[],fb:[],eb:[{x:300,y:350}],front:'2',sn:3,nm:0,nf:0,ne:1},o);
 const DEF=()=>({...BT,t:19,rw:8,nt:10,na:20,fuge:3,sockel:false,sh:100,sr:50,lr:'boden',dub:true,topf:true,nut:true,cabs:[newCab()]});
 const DUB_D=8,DUB_T=12,LR_D=5,LR_T=13,TOPF_D=35,TOPF_T=13,SK=16,TANDEM_NL=[250,270,300,350,400,450,500,550,600];
-const openSec=new Set(['cab','in']);let cur=0,pick=null,mode='sel',showFront=true,V3=null,drag=null,view={s:1,ox:0,oy:0},cache3=new Map(),timer=0;
+const openSec=new Set(['cab','in']);let cur=0,pick=null,mode='sel',showFront=true,explode=false,V3=null,drag=null,view={s:1,ox:0,oy:0},cache3=new Map(),timer=0;
 /* Bodenträger: Häfele „Jimmy“ (282.25.716) zum Einstecken, Bohr-Ø 4 mm – btD Bohr-Ø, btT Bohrtiefe, btA Lochmitte unter der Boden-Unterkante */
 /* Beispielhafte Dekore aus dem EGGER-Programm (Farben am Bildschirm nur ungefähr) */
 const MATS=[['','Holz neutral (ohne Dekor)',[0.86,0.72,0.52]],['W1000','Premiumweiß',[0.95,0.95,0.94]],['W980','Platinweiß',[0.92,0.92,0.89]],['U708','Hellgrau',[0.79,0.80,0.79]],['U702','Kaschmirgrau',[0.77,0.73,0.67]],['U732','Staubgrau',[0.55,0.55,0.53]],['U961','Graphitgrau',[0.27,0.28,0.29]],['U999','Schwarz',[0.11,0.11,0.12]],
@@ -208,12 +208,16 @@ function list(k){const m=new Map();for(const p of parts(k)){const key=pKey(p);if
 /* ----- 3D ----- */
 function circlePoly(x,y,r){const n=r>10?40:20,o=[];for(let i=0;i<n;i++)o.push([x+r*Math.cos(i*2*Math.PI/n),y+r*Math.sin(i*2*Math.PI/n)]);return o}
 function model3(k){const ps=parts(k),out=[];let b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];if(cache3.size>600)cache3.clear();
+ /* Explosionsansicht: jedes Teil rückt vom Mittelpunkt seines Korpus weg (Sockel/Arbeitsplatte vom Ganzen) */
+ const ctr=p=>{const w=[p.u[1]*p.v[2]-p.u[2]*p.v[1],p.u[2]*p.v[0]-p.u[0]*p.v[2],p.u[0]*p.v[1]-p.u[1]*p.v[0]];return[0,1,2].map(i=>p.o[i]+p.u[i]*p.W/2+p.v[i]*p.H/2+w[i]*p.T/2)},cc=new Map();
+ if(explode){for(const p of ps){const c=ctr(p),q=cc.get(p.ci)||{s:[0,0,0],n:0};for(let i=0;i<3;i++)q.s[i]+=c[i];q.n++;cc.set(p.ci,q)}}
+ const shift=p=>{if(!explode)return p.o;const q=cc.get(p.ci),m=q.s.map(v=>v/q.n),c=ctr(p);return p.o.map((v,i)=>v+(c[i]-m[i])*0.45+(p.isFront&&i===1?-150:0))};
  for(const p of ps){const key=[p.W,p.H,p.T,JSON.stringify(p.holes),JSON.stringify(p.grooves),JSON.stringify(p.poly||0),JSON.stringify(p.outs||0)].join('|');let sec=cache3.get(key);
   if(!sec){const cuts=[...p.holes.filter(h=>!h.back&&!h.mark).map(h=>({d:h.depth,polys:[circlePoly(h.x,h.y,h.d/2)]})),...p.grooves.map(g=>({d:g.depth,polys:[[[g.x,g.y],[g.x+g.w,g.y],[g.x+g.w,g.y+g.h],[g.x,g.y+g.h]]]})),...(p.outs||[]).map(o=>({d:p.T,polys:[[[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.h],[o.x,o.y+o.h]]]}))];
    sec=A.sectionsOf([p.poly||[[0,0],[p.W,0],[p.W,p.H],[0,p.H]]],cuts,p.T).sections;cache3.set(key,sec)}
-  const w=[p.u[1]*p.v[2]-p.u[2]*p.v[1],p.u[2]*p.v[0]-p.u[0]*p.v[2],p.u[0]*p.v[1]-p.u[1]*p.v[0]];
-  for(const[x,y,z]of[[0,0,0],[p.W,p.H,p.T]])for(let i=0;i<3;i++){const val=p.o[i]+p.u[i]*x+p.v[i]*y+w[i]*z;b[i]=Math.min(b[i],val);b[i+3]=Math.max(b[i+3],val)}
-  out.push({T:p.T,sections:sec,o:p.o,u:p.u,v:p.v,tint:p.tint,color:p.rod?[0.75,0.78,0.82]:p.matId?mat(p.matId)[2]:null,hide:p.isFront&&!showFront})}
+  const w=[p.u[1]*p.v[2]-p.u[2]*p.v[1],p.u[2]*p.v[0]-p.u[0]*p.v[2],p.u[0]*p.v[1]-p.u[1]*p.v[0]],po=shift(p);
+  for(const[x,y,z]of[[0,0,0],[p.W,p.H,p.T]])for(let i=0;i<3;i++){const val=po[i]+p.u[i]*x+p.v[i]*y+w[i]*z;b[i]=Math.min(b[i],val);b[i+3]=Math.max(b[i+3],val)}
+  out.push({T:p.T,sections:sec,o:po,u:p.u,v:p.v,tint:p.tint,color:p.rod?[0.75,0.78,0.82]:p.matId?mat(p.matId)[2]:null,hide:p.isFront&&!showFront})}
  const lum=out.filter(q=>!q.hide&&q.color).map(q=>(q.color[0]+q.color[1]+q.color[2])/3),dark=lum.length>out.length/2&&lum.reduce((a,b)=>a+b,0)/lum.length<0.33;
  return{edge:dark?[0.62,0.62,0.6]:null,parts:out,box:b,size:Math.max(b[3]-b[0],b[4]-b[1],b[5]-b[2]),T:0}}
 function upd3(){clearTimeout(timer);timer=setTimeout(()=>{if(!isOpen())return;if(!V3)V3=window.CAD3D.create($('kp3d'));const first=!V3.stats;if(!V3.setModel(model3(K()),!first))$('kp3dmsg').textContent='Dieser Browser kann leider kein 3D anzeigen.'},drag?120:30)}
@@ -447,6 +451,7 @@ function open(){A.cancel();K();$('kp').classList.add('open');if(!bound){bound=tr
   $('kn_O').addEventListener('change',e=>{A.commit(()=>{K().nestO=e.target.value==='o'});openNest()});
   for(const[f,min,max]of[['plL',500,6000],['plB',300,3000],['kerf',0,10],['rand',0,50]]){const el=$('kn_'+f);el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()});el.addEventListener('change',()=>{const v=pnum(el.value);if(v!=null)A.commit(()=>{K()[f]=clampN(v,min,max)});openNest();$('kpnNote').textContent=v==null?`„${el.value}“ ist keine Zahl.`:v<min||v>max?`Erlaubt sind ${de(min)} bis ${de(max)} – auf ${de(clampN(v,min,max))} gesetzt.`:''})}
   $('kpfront').addEventListener('change',e=>{showFront=e.target.checked;refresh(true)});
+  $('kpexp').addEventListener('change',e=>{explode=e.target.checked;refresh(true)});
   $('dKpl').addEventListener('click',async e=>{const b=e.target.closest('[data-kpsvg],[data-kpl]');if(!b)return;
    if(b.dataset.kpsvg!=null){const r=list(K())[+b.dataset.kpsvg],svg=window.__cad.buildSVG(partEnts(r.p,r.n));const n=await A.saveBlob(`${r.p.name.replace(/[^A-Za-z0-9äöüÄÖÜß]+/g,'-')}-${de(r.p.W)}x${de(r.p.H)}.svg`,svg,'image/svg+xml','SVG für Shaper Origin');if(n)msg('Gespeichert: '+n);return}
    const a=b.dataset.kpl;if(a==='print')printList();else if(a==='csv')await A.saveBlob(A.baseName()+'-Stueckliste.csv',csv(';'),'text/csv','Stückliste');else if(a==='cut')await A.saveBlob(A.baseName()+'-CutList.csv',csv(',',true),'text/csv','CutList Optimizer');else if(a==='draw'){$('dKpl').classList.remove('open');toDrawing()}})}

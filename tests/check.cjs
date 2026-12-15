@@ -853,6 +853,12 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  await p.uncheck('#rs_rf');r=await p.evaluate(()=>{const t=RAUM.worldTris(RAUM.state.bodies[0]);return new Set(t.flat().map(v=>Math.round(v[2]*100))).size});ok(r>10,'Rundung oben und unten',String(r));
  await p.click('[data-rm="close"]');await fresh();
 
+ console.log('Explosionsansicht (v56)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');
+ r=await p.evaluate(()=>JSON.stringify(KORPUS.model3().parts.map(q=>q.o)));await p.check('#kpexp');
+ r=[r,await p.evaluate(()=>JSON.stringify(KORPUS.model3().parts.map(q=>q.o)))];ok(r[0]!==r[1]&&(await p.evaluate(()=>KORPUS.parts().length===KORPUS.model3().parts.length)),'„Auseinander“ zieht die Teile in 3D auseinander');
+ await p.uncheck('#kpexp');await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
