@@ -867,6 +867,13 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  ok(r==='pline:outside:18.5 pline:pocket:8 pline:inside:18.5 text:guide:','Brett mit Tasche 8 und Durchbruch in die Zeichnung: Außenkontur 18,5, Tasche 8, Durchbruch innen',r);
  await p.click('[data-rm="close"]');await fresh();
 
+ console.log('Achs-Knöpfe im 3D-Modus (v59)');
+ await fresh();await p.click('.mbtn[data-a="raum"]');await p.evaluate(()=>RAUM.setTool('rot'));
+ r=await p.evaluate(()=>!document.getElementById('rmax').hidden);ok(r,'Beim Drehen erscheinen die Knöpfe X/Y/Z');
+ await p.click('#rmax [data-ax="0"]');r=await p.evaluate(()=>document.getElementById('rmstat').textContent+'|'+document.querySelector('#rmax .on').dataset.ax);ok(/X|rot/i.test(r)&&/\|0$/.test(r),'Achse X per Knopf gewählt',r);
+ await p.evaluate(()=>RAUM.setTool('sel'));r=await p.evaluate(()=>document.getElementById('rmax').hidden);ok(r,'Beim Auswählen keine Achs-Knöpfe');
+ await p.click('[data-rm="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));

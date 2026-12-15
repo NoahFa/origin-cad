@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Origin CAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=58">
-<link rel="icon" href="icon.svg?v=58" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=58">
+<link rel="manifest" href="manifest.webmanifest?v=59">
+<link rel="icon" href="icon.svg?v=59" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=59">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 /* Schrift IBM Plex liegt im Projekt (SIL Open Font License, fonts/OFL.txt) – nichts wird von fremden Servern geladen */
@@ -176,7 +176,8 @@ button,input,select{font:inherit;color:inherit}
 .kpsec summary b{font-size:13.5px;font-weight:600}.kpsec summary span{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px}
 .kpsec summary::after{content:"";position:absolute;right:13px;top:15px;width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);transition:transform .15s}.kpsec[open]>summary::after{transform:rotate(225deg);top:18px}
 .kpsec[open]>summary{border-bottom:1px solid var(--line)}.kpsec[open]>summary span{display:none}
-#kplM td,#kplM th{white-space:nowrap}.kpwarn{margin:8px 0;padding:8px 10px;border:1px solid #b8860b;border-radius:6px;background:rgba(255,176,32,.1);color:var(--ink,inherit);font-size:13px;line-height:1.4}.kpwarn div+div{margin-top:4px}
+#kplM td,#kplM th{white-space:nowrap}.rmax{display:inline-flex;gap:4px;margin:0 8px}.rmax[hidden]{display:none}.rmax button{min-width:40px;min-height:30px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:inherit;font:600 13px inherit}.rmax button[data-ax="0"]{color:light-dark(#c2381f,#ff7a5c)}.rmax button[data-ax="1"]{color:light-dark(#1a7f37,#3fb950)}.rmax button[data-ax="2"]{color:light-dark(#1f5fd1,#6aa6ff)}.rmax button.on{outline:2px solid currentColor}
+.kpwarn{margin:8px 0;padding:8px 10px;border:1px solid #b8860b;border-radius:6px;background:rgba(255,176,32,.1);color:var(--ink,inherit);font-size:13px;line-height:1.4}.kpwarn div+div{margin-top:4px}
 .kpnset select{margin-left:6px;padding:4px 7px;border:1px solid var(--line);border-radius:5px;background:var(--chrome);color:inherit;font:inherit;min-height:30px}
 .kpsecb{padding:10px 12px 12px;background:var(--panel)}.kpsecb .pr input,.kpsecb .pr select{background:var(--chrome)}
 .kpnote{margin:2px 0 8px!important;font-size:12.5px!important}.kpdel{width:100%;margin-top:4px;color:var(--mut)}.kpdel:disabled{display:none}
@@ -520,7 +521,7 @@ button,input,select{font:inherit;color:inherit}
   <div class="rmempty" id="rmempty"><b>Leerer Raum</b><span>Zeichne mit dem <button data-tool="rect">Rechteck (R)</button> eine Fläche auf den Boden<br>und zieh sie mit <button data-tool="push">Drücken/Ziehen (P)</button> hoch.</span><span>Oder unter „Einfügen“ einen fertigen Körper wählen: <button data-prim="box">Quader</button></span></div>
  </div>
  <div class="kpside rmtray" id="rmside"></div><input type="file" id="rmstl" accept=".stl,model/stl" hidden>
- <div class="rmstatus"><span id="rmstat"></span><label for="rmvcb" id="rmvcbl">Maße</label><input id="rmvcb" type="text" inputmode="decimal" autocomplete="off" title="Einfach lostippen – die Zahl landet hier. Enter übernimmt. Zwei Maße mit Strichpunkt trennen: 600;400"></div>
+ <div class="rmstatus"><span id="rmstat"></span><span class="rmax" id="rmax" hidden><button data-ax="0" title="Achse X (rot)">X</button><button data-ax="1" title="Achse Y (grün)">Y</button><button data-ax="2" title="Achse Z (blau)">Z</button></span><label for="rmvcb" id="rmvcbl">Maße</label><input id="rmvcb" type="text" inputmode="decimal" autocomplete="off" title="Einfach lostippen – die Zahl landet hier. Enter übernimmt. Zwei Maße mit Strichpunkt trennen: 600;400"></div>
 </div>
 <div class="dlg" id="dRml" style="z-index:45"><div class="box" style="max-width:980px">
  <h3>Stückliste und Zuschnitt</h3><div id="rmlBody"></div>
@@ -532,14 +533,14 @@ button,input,select{font:inherit;color:inherit}
  <div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn" id="newSave">Vorher speichern</button><button class="btn pri" id="newB">Leeren</button></div>
 </div></div>
 
-<script src="vendor/clipper.js?v=58"></script>
-<script src="font.js?v=58"></script>
-<script src="vendor/earcut.min.js?v=58"></script>
-<script src="view3d.js?v=58"></script>
-<script src="cad.js?v=58"></script>
-<script src="korpus.js?v=58"></script>
-<script src="csg.js?v=58"></script>
-<script src="raum.js?v=58"></script>
-<script src="start.js?v=58"></script>
+<script src="vendor/clipper.js?v=59"></script>
+<script src="font.js?v=59"></script>
+<script src="vendor/earcut.min.js?v=59"></script>
+<script src="view3d.js?v=59"></script>
+<script src="cad.js?v=59"></script>
+<script src="korpus.js?v=59"></script>
+<script src="csg.js?v=59"></script>
+<script src="raum.js?v=59"></script>
+<script src="start.js?v=59"></script>
 </body>
 </html>
