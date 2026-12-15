@@ -774,6 +774,15 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=await p.evaluate(()=>KORPUS.model3().parts.length>0);ok(r,'3D mit Arbeitsplatte');
  await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Eckschrank mit Blende (v49)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.evaluate(()=>{const c=KORPUS.state.cabs[0];c.b=1000;KORPUS.state.topf=true;KORPUS.refresh();KORPUS.openAll()});
+ await p.selectOption('#kc_front','bl');
+ r=await p.evaluate(()=>{const ps=KORPUS.parts(),b=ps.find(q=>/^Eckblende/.test(q.name)),d=ps.filter(q=>/^Tür/.test(q.name));return{bw:KORPUS.state.cabs[0].bw,b:b&&b.W,d:d.map(q=>q.name+' '+q.W).join(),cups:d[0].holes.filter(h=>h.d===35).map(h=>h.x).join()}});
+ ok(r.bw===550&&r.b===545.5&&r.d==='Tür rechts 445.5'&&r.cups==='21.5,21.5','Eckschrank 1000: Blende 545,5 fest, Tür 445,5 mit Band außen rechts',JSON.stringify(r));
+ ok((await clashes())===0,'Eckschrank: keine Bohrungen treffen sich');
+ await p.fill('#kc_bw','600');await p.press('#kc_bw','Enter');r=await p.evaluate(()=>KORPUS.parts().find(q=>/^Eckblende/.test(q.name)).W);ok(r===595.5,'Blendenbreite änderbar',String(r));
+ await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
