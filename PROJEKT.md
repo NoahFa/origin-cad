@@ -212,6 +212,7 @@ Erledigt in v54: **Einsenken wie SketchUp** – Rechteck/Kreis auf einem Körper
 Erledigt in v55: **Fase und Rundung unten** – `rnd.u` (auch untere Kanten), `rnd.f` (Fase statt Rundung), Häkchen „auch unten“ / „Fase statt Rundung“; Fräsen aus der Zeichnung bei Fase/unterer Rundung noch gesperrt. Sicherheit (Prüfbericht): ZIP stückweise entpacken und echte Größe zählen (ZIP-Bombe), Drucktitel nicht doppelt maskiert, gemeinsames Punkte-Budget für 3D-Fräsungen (`gcut`).
 Erledigt in v56: **Explosionsansicht** im Korpusplaner-3D – Häkchen „Auseinander“ (`explode` in `model3`: Teile rücken 45 % vom Korpus-Mittelpunkt weg, Fronten 150 mm nach vorn).
 Erledigt in v57 (Bedienbarkeit): Abschnitt „Sonderformen“ (Dachschräge, Ausklinkung; klappt von selbst auf, wenn genutzt); Arbeitshöhe „AH“ als Maß links; Ausklinkung in der Vorderansicht; Sprungknöpfe Teile/Material/Beschläge in der Stückliste; Strg+Shift+S = Speichern unter auch im Planer und 3D.
+Erledigt in v58: **3D → Zeichnung** – Knopf „In die Zeichnung (für die Origin)“ bei flach liegendem Quader/Formteil (`toDrawing2D`): Außenkontur Stärke + 0,5, Löcher/Durchbrüche innen durch, Fräsungen als Tasche mit Tiefe, Inseln als Hilfslinie, Ebene „Aus 3D“ rechts neben dem Bestehenden.
 - **D 3D-Modus:** (14) Kanten unten/senkrecht abrunden, Fase · (15) Explosionsansicht, Montage-Reihenfolge · (16) Maserung/Geflecht als Bild · (17) iPad-Knöpfe für Achse/Richtung · (18) 3D-Teile zurück ins Zeichenprogramm.
 - **Später (E):** eigene Domain, Projekte in der Cloud, Test an der echten Origin (Testdatei vorbereiten).
 

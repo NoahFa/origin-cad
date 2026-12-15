@@ -859,6 +859,14 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  r=[r,await p.evaluate(()=>JSON.stringify(KORPUS.model3().parts.map(q=>q.o)))];ok(r[0]!==r[1]&&(await p.evaluate(()=>KORPUS.parts().length===KORPUS.model3().parts.length)),'„Auseinander“ zieht die Teile in 3D auseinander');
  await p.uncheck('#kpexp');await p.click('[data-kp="close"]');await fresh();
 
+ console.log('3D-Teil in die Zeichnung (v58)');
+ await fresh();await p.click('.mbtn[data-a="raum"]');
+ await p.evaluate(()=>{const st=RAUM.state;st.bodies=[{id:1,name:'Brett',kind:'box',L:400,B:300,H:18,o:[0,0,0],u:[1,0,0],v:[0,1,0],mat:'',cuts:[{d:8,g:0,polys:[{outer:[[50,50],[150,50],[150,150],[50,150]],holes:[]}]},{d:18,g:0,polys:[{outer:[[200,50],[250,50],[250,100],[200,100]],holes:[]}]}]}];RAUM.select(1)});
+ const m0=await p.evaluate(()=>__cad.S.ents.length);await p.click('#rs_2d');
+ r=await p.evaluate(m0=>__cad.S.ents.slice(m0).map(e=>e.t+':'+(e.ct||'')+':'+(e.cd||'')).join(' '),m0);
+ ok(r==='pline:outside:18.5 pline:pocket:8 pline:inside:18.5 text:guide:','Brett mit Tasche 8 und Durchbruch in die Zeichnung: Außenkontur 18,5, Tasche 8, Durchbruch innen',r);
+ await p.click('[data-rm="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
