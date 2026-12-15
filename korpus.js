@@ -69,6 +69,7 @@ function dubPos(len){const steps=Math.floor((len-64)/32);if(steps<1)return[num(l
 function dubSv(len){/* Dübel zwischen den Verbindern: 64 hinter dem vorderen und vor dem hinteren, ab 300 mm Abstand einer in der Mitte */const a=101,b=len-101;if(b-a<32)return[num(len/2)];const o=[a];if(b-a>300)o.push(a+32*Math.round((b-a)/64));o.push(num(b));return o}
 function hingeYs(H){const n=H>1600?4:H>900?3:H>=150?2:1;if(n===1)return[num(H/2)];/* bei niedrigen Türen näher an die Kanten, aber mind. 40 mm */const m=Math.min(100,Math.max(40,(H-80)/2)),o=[];for(let i=0;i<n;i++)o.push(num(m+(H-2*m)*i/(n-1)));return o}
 function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
+ /* Beschläge zählen: Name → Stück */const HW=new Map(),hw=(name,n,note)=>{if(!(n>0))return;const o=HW.get(name)||{n:0,note:note||''};o.n+=n;HW.set(name,o)};out.hw=HW;
  const mk=(ci,name,W,H,T,o,u,v,x={})=>{const p=Object.assign({ci,name,W:num(W),H:num(H),T,o,u,v,holes:[],grooves:[],ticks:[],tint:[1,1,1]},x);p.matId=p.rod?'':p.isFront?k.matF:p.mat==='Rückwand'?k.matR:k.matK;if(p.matId)p.tint=p.name.startsWith('Sockel')?[0.8,0.8,0.8]:[1,1,1];out.push(p);return p};
  k.cabs.forEach((c,ci)=>{const z0=cz(k,c),dE=k.nut?c.d-k.na-k.rw:c.d,svs=k.sv&&dE>=140?[37,dE-37]:[],xs=!k.dub?[]:svs.length?dubSv(dE):dubPos(dE),xs0=xs,svs0=svs;
   const SL=mk(ci,'Seite links',c.d,c.h,t,[x0,0,z0],[0,1,0],[0,0,1],{front:'x0'}),SR=mk(ci,'Seite rechts',c.d,c.h,t,[x0+c.b,c.d,z0],[0,-1,0],[0,0,1],{front:'xW'});
@@ -100,17 +101,17 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
    for(const dx of svs){L(dx,s.y+t/2-k.svO,SV_BD,k.svB);R(dx,s.y+t/2-k.svO,SV_BD,k.svB);hole(p,k.svX,dE-dx,SV_D,k.svT);hole(p,p.W-k.svX,dE-dx,SV_D,k.svT)}}
   /* Einlegeböden + Lochreihen */
   const cols=[37,dE-37];
-  for(const s of c.eb){const f=compAt(c,k,s.x);mk(ci,'Einlegeboden',f.x1-f.x0-2,dE-10,t,[x0+f.x0+1,10,z0+s.y],[1,0,0],[0,1,0],{front:'y0',tint:[1.04,1.04,1.04]});
+  for(const s of c.eb){const f=compAt(c,k,s.x);hw('Bodenträger Ø'+de(k.btD)+' (Stift)',4,'4 je Einlegeboden');mk(ci,'Einlegeboden',f.x1-f.x0-2,dE-10,t,[x0+f.x0+1,10,z0+s.y],[1,0,0],[0,1,0],{front:'y0',tint:[1.04,1.04,1.04]});
    if(k.lr==='boden'){const L=faceL(f.x0),R=faceR(f.x1);for(const dz of[-32,0,32]){const z=s.y-k.btA+dz;if(z<t+15||z>c.h-t-15)continue;for(const dp of cols){L(dp,z,k.btD,k.btT,0,1);R(dp,z,k.btD,k.btT,0,1)}}}}
   if(k.lr==='voll')for(const f of comps(c,k)){const L=faceL(f.x0),R=faceR(f.x1),fix=c.fb.filter(s=>Math.abs(compAt(c,k,s.x).x0-f.x0)<1e-6);
    for(let z=t+64;z<=c.h-t-64+1e-6;z+=32){if(fix.some(s=>z>s.y-12&&z<s.y+t+12))continue;for(const dp of cols){L(dp,z,k.btD,k.btT,0,1);R(dp,z,k.btD,k.btT,0,1)}}}
   /* Kleiderstangen: Stange in der Mitte der Tiefe, Lagermitte an den Seiten nur angezeichnet */
-  for(const s of c.ks||[]){const f=compAt(c,k,s.x),D=k.ksD;mk(ci,'Kleiderstange Ø'+de(D),f.x1-f.x0-4,D,D,[x0+f.x0+2,dE/2+D/2,z0+s.y-D/2],[1,0,0],[0,0,1],{rod:true,mat:'Stange',tint:[0.9,0.95,1.05]});
+  for(const s of c.ks||[]){const f=compAt(c,k,s.x),D=k.ksD;hw('Kleiderstange Ø'+de(D)+', '+de(num(f.x1-f.x0-4))+' mm lang',1,'');hw('Stangenlager Ø'+de(D),2,'2 je Stange');mk(ci,'Kleiderstange Ø'+de(D),f.x1-f.x0-4,D,D,[x0+f.x0+2,dE/2+D/2,z0+s.y-D/2],[1,0,0],[0,0,1],{rod:true,mat:'Stange',tint:[0.9,0.95,1.05]});
    faceL(f.x0)(dE/2,s.y,D,0,1);faceR(f.x1)(dE/2,s.y,D,0,1)}
   /* Fronten */
   const fg=k.fuge,FT=[1.1,1.07,1.02];
   /* Bügelgriff: zwei durchgehende Löcher Ø5 im Lochabstand, in 3D als Stab */
-  const grip=(p,quer,cx,cy,wx,wz)=>{if(k.griff!=='b')return;const a=k.grA/2,L=k.grA+20;if(quer?(cx-a<8||cx+a>p.W-8||cy<8||cy>p.H-8):(cy-a<8||cy+a>p.H-8||cx<8||cx>p.W-8))return;/* Griff passt nicht auf die Front */for(const s of[-1,1])hole(p,quer?cx+s*a:cx,quer?cy:cy+s*a,5,p.T);
+  const grip=(p,quer,cx,cy,wx,wz)=>{if(k.griff!=='b')return;const a=k.grA/2,L=k.grA+20;if(quer?(cx-a<8||cx+a>p.W-8||cy<8||cy>p.H-8):(cy-a<8||cy+a>p.H-8||cx<8||cx>p.W-8))return;/* Griff passt nicht auf die Front */for(const s of[-1,1])hole(p,quer?cx+s*a:cx,quer?cy:cy+s*a,5,p.T);hw('Bügelgriff, Lochabstand '+de(k.grA)+' mm',1,'mit 2 Schrauben M4');
    if(quer)mk(ci,'Griff '+de(k.grA),L,10,10,[wx-L/2,-t-22,wz-5],[1,0,0],[0,0,1],{rod:true,mat:'Griff',isFront:true,tint:[0.7,0.72,0.75]});
    else mk(ci,'Griff '+de(k.grA),L,10,10,[wx+5,-t-22,wz-L/2],[0,0,1],[-1,0,0],{rod:true,mat:'Griff',isFront:true,tint:[0.7,0.72,0.75]})};
   const door=f=>{const Wd=f.w,Hd=f.h,side=f.side,xR=f.x+f.w,p=mk(ci,'Tür '+(side==='l'?'links':'rechts'),Wd,Hd,t,[x0+xR,-t-2,z0+f.z],[-1,0,0],[0,0,1],{front:1,isFront:true,tint:FT});
@@ -119,6 +120,7 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
     const bz=c.fb.filter(s=>{const q=compAt(c,k,s.x);return side==='l'?Math.abs(q.x0-dc.x0)<1e-6:Math.abs(q.x1-dc.x1)<1e-6}).map(s=>s.y+t/2-f.z);
     /* ausweichen nach oben oder unten, aber nie auf ein anderes Band (mind. 60 mm Abstand) */
     const y0=hingeYs(Hd),ys=[];for(let i=0;i<y0.length;i++){let y=y0[i];if(bz.some(b=>Math.abs(y-b)<45)){const oth=[...ys,...y0.slice(i+1)],ok=v=>v>=40&&v<=Hd-40&&!bz.some(o=>Math.abs(v-o)<45)&&!oth.some(o=>Math.abs(v-o)<60),cand=[];for(const b of bz)for(const s of[45,60,75,90,110])cand.push(b+s,b-s);const best=cand.filter(ok).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0];if(best!=null)y=best}ys.push(num(y))}
+    {const mid=side==='l'?Math.abs(dc.x0-t)>1e-6:Math.abs(dc.x1-(c.b-t))>1e-6;hw(mid?'Topfband 110° Mittelanschlag (an Mittelwand)':'Topfband 110° Eckanschlag',ys.length,'Topf Ø35');hw('Montageplatte (für Topfband)',ys.length,'mit Systemschrauben Ø5')}
     for(const y of ys){hole(p,hx,y,TOPF_D,TOPF_T);hole(p,hx+sg*9.5,y+22.5,8,11);hole(p,hx+sg*9.5,y-22.5,8,11);
      for(const dz of[-16,16])plate(37,f.z+y+dz,LR_D,LR_T)}}
    /* Griff senkrecht an der Öffnungsseite; beim Hängeschrank unten, sonst oben */
@@ -126,7 +128,7 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
   /* Holzschubkasten auf Blum TANDEM (Vollauszug 560H): Innenbreite = lichte Weite − 42, Länge = Nennlänge − 10,
      Einbautiefe mind. Nennlänge + 3, Boden 13 zurückgesetzt, unten 14 und oben 7 Luft, Seitenstärke 16 */
   const drawer=(f,lo,hi)=>{if(Math.floor(hi-lo-14-7-9)<40)out.warn.push(`Korpus ${ci+1}: Schubkastenfach zu niedrig (${de(hi-lo)} mm) – die Zarge passt nicht hinein.`);const Hf=f.h,LW=c.b-2*t,bw=LW-10,NL=[...TANDEM_NL].reverse().find(l=>l+3<=dE)||TANDEM_NL[0],bl=NL-10,GR=6,hS=Math.max(40,Math.floor(hi-lo-14-7-9)),bx=x0+t+5,bz=z0+lo+14;
-    const fp=mk(ci,'Schubkastenfront',f.w,Hf,t,[x0+f.x+f.w,-t-2,z0+f.z],[-1,0,0],[0,0,1],{isFront:true,tint:FT});grip(fp,true,f.w/2,Hf/2,x0+f.x+f.w/2,z0+f.z+Hf/2);
+    hw('Blum TANDEM 560H, '+NL+' mm (Paar)',1,'Vollauszug, 1 Paar je Schubkasten');hw('Blum Frontverbinder / Kupplung (Paar)',1,'passend zu TANDEM');const fp=mk(ci,'Schubkastenfront',f.w,Hf,t,[x0+f.x+f.w,-t-2,z0+f.z],[-1,0,0],[0,0,1],{isFront:true,tint:FT});grip(fp,true,f.w/2,Hf/2,x0+f.x+f.w/2,z0+f.z+Hf/2);
     const gS={x:-4,y:13,w:bl+8,h:k.rw,depth:GR};
     mk(ci,'Schubkasten Seite',bl,hS,SK,[bx,0,bz],[0,1,0],[0,0,1],{box:true,nl:NL}).grooves.push(gS);mk(ci,'Schubkasten Seite',bl,hS,SK,[bx+bw,bl,bz],[0,-1,0],[0,0,1],{box:true,nl:NL}).grooves.push({...gS});
     mk(ci,'Schubkasten Vorderstück',bw-2*SK,hS,SK,[bx+bw-SK,0,bz],[-1,0,0],[0,0,1],{box:true}).grooves.push({x:-4,y:13,w:bw-2*SK+8,h:k.rw,depth:GR});
@@ -149,6 +151,7 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
    if(k.topf){const xs=hingeYs(Wd);for(const x of xs){const y=Hd-21.5;hole(p,x,y,TOPF_D,TOPF_T);hole(p,x+24,y+6,8,11);hole(p,x-24,y+6,8,11);
       const cx=xR-x-t;/* Lage im Deckel (Deckel beginnt bei x = Stärke) */for(const s of[-16,16])hole(DE,cx+s,c.d-37,LR_D,LR_T)}}
    if(Hd>40)grip(p,true,Wd/2,Math.min(k.grO,Hd/2),x0+f.x+Wd/2,z0+f.z+Math.min(k.grO,Hd/2));
+   hw('Hettich Lift 90° (80–220 N), Satz links + rechts',1,'Best.-Nr. 0 010 921');if(k.topf){const n=hingeYs(Wd).length;hw('Topfband 110° Eckanschlag',n,'Topf Ø35');hw('Montageplatte (für Topfband)',n,'mit Systemschrauben Ø5')}
    out.flaps=(out.flaps||0)+1};
   for(const f of FR){if(f.typ==='k'){flap(f);continue}if(f.typ==='t')door(f);else drawer(f,f.z<=zMin+1e-6?t:f.z-fg/2,f.z+f.h>=zMax-1e-6?c.h-t:f.z+f.h+fg/2)}
  /* Bodenträger aufräumen: nicht in andere Löcher derselben Seite; von der Rückseite einer Mittelwand versetzt, wenn sie auf ein Loch der Vorderseite treffen */
@@ -164,6 +167,8 @@ function parts(k){k=k||K();const out=[],t=k.t;let x0=0;out.warn=[];
  for(const r of sockelRuns(k)){const W=r.xb-r.xa,yb=r.dm-50,len=yb-t-(k.sr+t),G={tint:[0.8,0.8,0.8]};
   mk(-1,'Sockelblende vorn',W,k.sh,t,[r.xa,k.sr+t,0],[1,0,0],[0,0,1],{...G});mk(-1,'Sockelblende hinten',W,k.sh,t,[r.xa,yb,0],[1,0,0],[0,0,1],{...G});
   const xq=[r.xa,...r.n.map((x,i)=>i===r.n.length-1?x-t:x-t/2)];if(len>20)for(const q of xq)mk(-1,'Sockel Querstück',len,k.sh,t,[q,k.sr+t,0],[0,1,0],[0,0,1],{...G})}
+ /* Dübel und Verbinder aus den fertigen Bohrungen zählen (Flächenloch = ein Dübel bzw. ein Verbinder) */
+ {let nd=0,ns=0;for(const p of out)for(const h of p.holes){if(h.mark||h.pin)continue;if(h.d===DUB_D&&h.depth===DUB_T)nd++;else if(h.d===SV_D)ns++}hw('Holzdübel Ø8 × 35',nd,'geriffelt');hw('Systemverbinder (Gehäuse Ø20)',ns,'mit Bolzen')}
  /* Kantenband: welche Kanten, und um wie viel der Zuschnitt kleiner ist als das Fertigmaß */
  for(const p of out){let nW=0,nH=0,txt='';const n=p.name;if(p.rod){}else if(p.isFront){nW=2;nH=2;txt='rundum'}else if(/^Seite|^Mittelwand/.test(n)){nH=1;txt='vorn'}else if(/^Boden|^Deckel|^Fester|^Einlege/.test(n)){nW=1;txt='vorn'}else if(/^Schubkasten (Seite|Vorder|Hinter)/.test(n)){nW=1;txt='oben'}
   const kb=k.kb>0?k.kb:0;p.kbTxt=kb&&txt?txt:'';p.kbLen=kb?nW*p.W+nH*p.H:0;p.cW=num(p.W-kb*nH);p.cH=num(p.H-kb*nW)}
@@ -342,11 +347,13 @@ function openList(){const k=K(),rows=list(k),kb=k.kb>0;
   return`<tr><td>${i+1}</td><td>${A.esc(p.name)}</td><td>${de(L)}</td><td>${de(B)}</td><td>${de(p.T)}</td>${kb?`<td>${p.rod?'–':de(Math.max(p.cW,p.cH))+' × '+de(Math.min(p.cW,p.cH))}</td><td>${p.kbTxt||'–'}</td>`:''}<td>${A.esc(matTxt(p))}</td><td>${r.n}</td><td>${[...r.cabs].join(', ')||'–'}</td><td>${nb?nb+' Löcher':''}${nb&&ng?', ':''}${ng?'Nut':''}${p.holes.some(h=>h.back)?' (auch Rückseite)':''}${!nb&&!ng?'–':''}</td><td>${p.rod?'':`<button class="btn" data-kpsvg="${i}">SVG</button>`}</td></tr>`}).join('');
  const area=rows.reduce((s,r)=>s+(r.p.mat?0:r.p.cW*r.p.cH*r.n),0)/1e6,areaR=rows.reduce((s,r)=>s+(r.p.mat==='Rückwand'?r.p.W*r.p.H*r.n:0),0)/1e6,kbm=rows.reduce((s,r)=>s+r.p.kbLen*r.n,0)/1000;
  $('kplsum').textContent=`${rows.reduce((s,r)=>s+r.n,0)} Teile · Platte ${de(k.t)} mm (Schubkasten-Zargen 16 mm mitgezählt): ${de(area)} m² · Rückwand/Böden ${de(k.rw)} mm: ${de(areaR)} m² (ohne Verschnitt)${kb?` · Kantenband ${de(k.kb)} mm: ${de(kbm)} m`:''}`;
+ {const h=hwRows(k);$('kplH').innerHTML=h.length?`<tr><th>Beschlag</th><th>Stück</th><th>Hinweis</th></tr>`+h.map(r=>`<tr><td>${A.esc(r.name)}</td><td>${r.n}</td><td>${A.esc(r.note)}</td></tr>`).join(''):'<tr><td>Keine Beschläge</td></tr>'}
  $('dKpl').classList.add('open')}
+function hwRows(k){return[...parts(k).hw].map(([name,o])=>({name,n:o.n,note:o.note}))}
 function csv(sep,cut){let rows=list(K());if(cut)rows=rows.filter(r=>!r.p.rod);if(cut)return'Length,Width,Qty,Material,Label,Enabled\n'+rows.map(r=>[Math.max(r.p.cW,r.p.cH),Math.min(r.p.cW,r.p.cH),r.n,(r.p.matId?r.p.matId+' ':'')+r.p.T+'mm',r.p.name,'true'].join(',')).join('\n')+'\n';
- return'﻿Nr;Teil;Länge;Breite;Stärke;Zuschnitt Länge;Zuschnitt Breite;Kante;Material;Stück;Korpus\n'+rows.map((r,i)=>[i+1,r.p.name,de(Math.max(r.p.W,r.p.H)),de(Math.min(r.p.W,r.p.H)),de(r.p.T),de(Math.max(r.p.cW,r.p.cH)),de(Math.min(r.p.cW,r.p.cH)),r.p.kbTxt,matTxt(r.p),r.n,[...r.cabs].join(' ')].join(sep)).join('\n')+'\n'}
+ return'﻿Nr;Teil;Länge;Breite;Stärke;Zuschnitt Länge;Zuschnitt Breite;Kante;Material;Stück;Korpus\n'+rows.map((r,i)=>[i+1,r.p.name,de(Math.max(r.p.W,r.p.H)),de(Math.min(r.p.W,r.p.H)),de(r.p.T),de(Math.max(r.p.cW,r.p.cH)),de(Math.min(r.p.cW,r.p.cH)),r.p.kbTxt,matTxt(r.p),r.n,[...r.cabs].join(' ')].join(sep)).join('\n')+'\n'+'\nBeschlag;Stück;Hinweis\n'+hwRows(K()).map(r=>[r.name,r.n,r.note].join(sep)).join('\n')+'\n'}
 function printList(){const printPage=A.printPage;
- printPage(`Stückliste`,`body{font:14px system-ui,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px 8px;text-align:left}td:last-child,th:last-child{display:none}`,`<h2>Stückliste ${A.esc(A.baseName())}</h2>${$('kplT').outerHTML}<p>${A.esc($('kplsum').textContent)}</p>`)}
+ printPage(`Stückliste`,`body{font:14px system-ui,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px 8px;text-align:left}#kplT td:last-child,#kplT th:last-child{display:none}h3{margin:18px 0 6px}`,`<h2>Stückliste ${A.esc(A.baseName())}</h2>${$('kplT').outerHTML}<p>${A.esc($('kplsum').textContent)}</p><h3>Beschläge</h3>${$('kplH').outerHTML}`)}
 /* Fingerabdruck der Planer-Teile in der Zeichnung (erkennt Verschieben, Ändern, Kopieren) */
 const kpSig=es=>{const s=JSON.stringify(es.map(({id,...r})=>r));let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0)+':'+es.length};
 function toDrawing(how){const rows=list(K()).filter(r=>!r.p.rod),all=[];let x=0,y=0,rowH=0;const b=A.pristine?null:A.bbox(S().ents.filter(e=>e.src!=='kp'||how==='add')),bx=b?b[2]+150:0,by=b?b[1]:0;

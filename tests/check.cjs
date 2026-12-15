@@ -725,6 +725,19 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
  await p.keyboard.press('Escape');await p.click('[data-kp="list"]');await p.click('[data-kpl="print"]');await p.waitForTimeout(200);r=await p.evaluate(()=>({n:window.__printed,t:!!document.querySelector('#printArea table')}));ok(r.n===3&&r.t,'Stückliste drucken',JSON.stringify(r));
  await p.keyboard.press('Escape');await p.click('[data-kp="close"]');await fresh();
 
+ console.log('Beschlag-Liste (v44)');
+ await fresh();await p.click('.mbtn[data-a="korpus"]');await p.evaluate(()=>{const k=KORPUS.state,c=k.cabs[0];Object.assign(c,{b:1200,h:720,d:560,zo:0,front:'f',mw:[400,800],nm:2,fb:[],eb:[{x:200,y:360},{x:600,y:360}],ks:[]});k.topf=true;KORPUS.refresh()});
+ r=await p.evaluate(()=>{const h=Object.fromEntries([...KORPUS.parts().hw].map(([n,o])=>[n,o.n]));return h});
+ {const g=re=>Object.entries(r).filter(([n])=>re.test(n)).reduce((s,[,v])=>s+v,0);
+  ok(g(/^Topfband.*Eck/)===4&&g(/^Topfband.*Mittel/)===2&&g(/^Montageplatte/)===6&&g(/^Bodenträger/)===8&&g(/^Holzdübel/)>0,'Beschläge: 3 Türen = 6 Bänder (4 Eck, 2 an Mittelwand), 6 Platten, 8 Bodenträger, Dübel gezählt',JSON.stringify(r))}
+ await p.evaluate(()=>{const c=KORPUS.state.cabs[0];Object.assign(c,{b:600,front:'s',mw:[],nm:0,eb:[]});KORPUS.state.griff='b';KORPUS.refresh()});
+ r=await p.evaluate(()=>{const h=[...KORPUS.parts().hw].map(([n,o])=>n+'='+o.n);return h.join('|')});
+ ok(/TANDEM 560H, \d+ mm \(Paar\)=\d/.test(r)&&/Bügelgriff/.test(r),'Beschläge: Schubkästen zählen Blum TANDEM-Paare und Griffe',r);
+ await p.evaluate(()=>KORPUS.open&&0);r=await p.evaluate(()=>{document.querySelector('[data-kp="list"]')&&document.querySelector('[data-kp="list"]').click();return document.querySelectorAll('#kplH tr').length});
+ ok(r>2,'Beschlag-Tabelle in der Stückliste',String(r));
+ r=await p.evaluate(()=>KORPUS.csv(';'));ok(/Beschlag;Stück;Hinweis/.test(r)&&/TANDEM/.test(r),'Beschläge auch in der CSV');
+ await p.click('#dKpl [data-close]');await p.click('[data-kp="close"]');await fresh();
+
  console.log('Sicherheit');
  r=await p.evaluate(async()=>{await document.fonts.ready;return{sans:document.fonts.check('500 14px "IBM Plex Sans"'),mono:document.fonts.check('14px "IBM Plex Mono"'),csp:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),ext:[...document.querySelectorAll('link[href^="http"],script[src^="http"]')].length}});
  ok(r.sans&&r.mono&&r.csp&&r.ext===0,'Schrift aus dem Projekt geladen, nichts von fremden Servern, Sicherheitsregel gesetzt',JSON.stringify(r));
