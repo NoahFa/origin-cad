@@ -211,12 +211,13 @@ Erledigt in v53 (Prüfberichte 15.12.2026): schräger Deckel – Bohrungen/Nut v
 Erledigt in v54: **Einsenken wie SketchUp** – Rechteck/Kreis auf einem Körper gezeichnet und hineingedrückt (`sinkHost` in `commitPush`): gerader Quader/Formteil von oben → Fräsung `cuts` (bleibt änderbar, „Fräsungen entfernen“); sonst Boolesch abziehen (`doBool`). Test-Zugang `RAUM._push`.
 Erledigt in v55: **Fase und Rundung unten** – `rnd.u` (auch untere Kanten), `rnd.f` (Fase statt Rundung), Häkchen „auch unten“ / „Fase statt Rundung“; Fräsen aus der Zeichnung bei Fase/unterer Rundung noch gesperrt. Sicherheit (Prüfbericht): ZIP stückweise entpacken und echte Größe zählen (ZIP-Bombe), Drucktitel nicht doppelt maskiert, gemeinsames Punkte-Budget für 3D-Fräsungen (`gcut`).
 Erledigt in v56: **Explosionsansicht** im Korpusplaner-3D – Häkchen „Auseinander“ (`explode` in `model3`: Teile rücken 45 % vom Korpus-Mittelpunkt weg, Fronten 150 mm nach vorn).
+Erledigt in v57 (Bedienbarkeit): Abschnitt „Sonderformen“ (Dachschräge, Ausklinkung; klappt von selbst auf, wenn genutzt); Arbeitshöhe „AH“ als Maß links; Ausklinkung in der Vorderansicht; Sprungknöpfe Teile/Material/Beschläge in der Stückliste; Strg+Shift+S = Speichern unter auch im Planer und 3D.
 - **D 3D-Modus:** (14) Kanten unten/senkrecht abrunden, Fase · (15) Explosionsansicht, Montage-Reihenfolge · (16) Maserung/Geflecht als Bild · (17) iPad-Knöpfe für Achse/Richtung · (18) 3D-Teile zurück ins Zeichenprogramm.
 - **Später (E):** eigene Domain, Projekte in der Cloud, Test an der echten Origin (Testdatei vorbereiten).
 
 ## Ideen / offen
 - Sicherheit langfristig: eigene Adresse (Subdomain) statt noahfa.github.io, weil die Zuhause-App dort ihre Anmeldung speichert; Sicherheitsregel `script-src 'self'` unbedingt beibehalten.
-- Aus den Prüfberichten v50 (offen, Geschmack/größer): Korpus-Formular „Sonderformen“ zuklappbar; Sprungknöpfe in der Stückliste; „Aus der Zeichnung fräsen“ ohne Auswahl = alle Konturen; Strg+Shift+S im Planer/3D; Arbeitshöhe mit Platte als Maß; Ausklinkung in der Vorderansicht; Zuschnittplan am Handy verkleinern; Tippflächen 44 px am iPad; Klappe + fester Boden nahe oben (Lochüberschneidung).
+- Aus den Prüfberichten v50 (offen, Geschmack/größer): „Aus der Zeichnung fräsen“ ohne Auswahl = alle Konturen; Zuschnittplan am Handy verkleinern; Tippflächen 44 px am iPad; Klappe + fester Boden nahe oben (Lochüberschneidung).
 - iPad ohne Tastatur im 3D-Modus: Knöpfe Rot/Grün/Blau für Verschiebe-Richtung und Drehachse (bisher Pfeiltasten).
 - iPad: Bildschirmtastatur nach getippter Eingabe offen lassen (nicht prüfbar ohne iPad).
 - SVG-Fenster: statt Häkchen zwei Knöpfe „Alles speichern“ / „Nur Gewählte“ (Geschmackssache).

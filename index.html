@@ -10,9 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Origin CAD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=56">
-<link rel="icon" href="icon.svg?v=56" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=56">
+<link rel="manifest" href="manifest.webmanifest?v=57">
+<link rel="icon" href="icon.svg?v=57" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=57">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 /* Schrift IBM Plex liegt im Projekt (SIL Open Font License, fonts/OFL.txt) – nichts wird von fremden Servern geladen */
@@ -492,7 +492,7 @@ button,input,select{font:inherit;color:inherit}
 <div class="dlg" id="dKpl" style="z-index:45"><div class="box" style="max-width:900px">
  <h3>Stückliste</h3>
  <p class="muted">Gleiche Teile sind zusammengefasst. „SVG“ speichert das Teil mit allen Bohrungen direkt für die Origin. Bohrungen in den Stirnkanten (Dübel) kann die Origin nicht flach fräsen – sie sind als blaue Striche angezeichnet. Schubkästen sind für Blum TANDEM gerechnet; die Hakenbohrung Ø6 hinten ist nur angezeichnet – Lage mit der Blum-Lehre prüfen.</p>
- <div class="kpwarn" id="kplW" hidden></div><div class="tblwrap"><table id="kplT"></table></div><p class="muted" id="kplsum"></p>
+ <div class="row" style="justify-content:flex-start;margin:0 0 8px"><button class="btn" data-kpjump="kplT">Teile</button><button class="btn" data-kpjump="kplM">Material</button><button class="btn" data-kpjump="kplH">Beschläge</button></div><div class="kpwarn" id="kplW" hidden></div><div class="tblwrap"><table id="kplT"></table></div><p class="muted" id="kplsum"></p>
  <h3 style="margin:14px 0 6px;font-size:15px">Material</h3><div class="tblwrap"><table id="kplM"></table></div>
  <h3 style="margin:14px 0 6px;font-size:15px">Beschläge</h3><div class="tblwrap"><table id="kplH"></table></div><p class="muted">Stückzahlen aus dem Plan gezählt – Schrauben, Rückwandnägel und Sockelfüße sind nicht dabei.</p>
  <div class="row"><button class="btn" data-kpl="print">Drucken</button><button class="btn" data-kpl="csv">Als Tabelle (CSV)</button><button class="btn" data-kpl="cut">Für CutList Optimizer</button><button class="btn" data-kpl="draw" title="Alle Teile mit Bohrungen ins Zeichenprogramm legen">In die Zeichnung</button><button class="btn pri" data-close>Schließen</button></div>
@@ -532,14 +532,14 @@ button,input,select{font:inherit;color:inherit}
  <div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn" id="newSave">Vorher speichern</button><button class="btn pri" id="newB">Leeren</button></div>
 </div></div>
 
-<script src="vendor/clipper.js?v=56"></script>
-<script src="font.js?v=56"></script>
-<script src="vendor/earcut.min.js?v=56"></script>
-<script src="view3d.js?v=56"></script>
-<script src="cad.js?v=56"></script>
-<script src="korpus.js?v=56"></script>
-<script src="csg.js?v=56"></script>
-<script src="raum.js?v=56"></script>
-<script src="start.js?v=56"></script>
+<script src="vendor/clipper.js?v=57"></script>
+<script src="font.js?v=57"></script>
+<script src="vendor/earcut.min.js?v=57"></script>
+<script src="view3d.js?v=57"></script>
+<script src="cad.js?v=57"></script>
+<script src="korpus.js?v=57"></script>
+<script src="csg.js?v=57"></script>
+<script src="raum.js?v=57"></script>
+<script src="start.js?v=57"></script>
 </body>
 </html>

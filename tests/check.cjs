@@ -221,7 +221,7 @@ const near=(a,b,t=0.05)=>Math.abs(a-b)<=t;
 
  console.log('Korpusplaner');
  await fresh();await p.click('.mbtn[data-a="korpus"]');await p.waitForTimeout(250);
- r=await p.evaluate(()=>[...document.querySelectorAll('#kpform details')].map(d=>d.dataset.sec+(d.open?'+':'-')).join(' '));ok(r==='cab+ in+ mat- verb- besch- sock- ap-','Planer: Korpus und Innenaufteilung offen, Technik-Abschnitte eingeklappt',r);
+ r=await p.evaluate(()=>[...document.querySelectorAll('#kpform details')].map(d=>d.dataset.sec+(d.open?'+':'-')).join(' '));ok(r==='cab+ sond- in+ mat- verb- besch- sock- ap-','Planer: Korpus und Innenaufteilung offen, Technik-Abschnitte eingeklappt',r);
  await p.click('#kpform details[data-sec="sock"] summary');ok(await p.isVisible('#kr_sockel'),'Abschnitt „Sockel“ klappt auf');await p.evaluate(()=>KORPUS.openAll());
  r=await p.evaluate(()=>KORPUS.list().map(x=>({n:x.n,name:x.p.name,W:x.p.W,H:x.p.H,T:x.p.T,holes:x.p.holes.length,gr:x.p.grooves.length})));
  const part=n=>r.find(x=>x.name===n);

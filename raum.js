@@ -471,7 +471,7 @@ function close(){cancelOp();$('rm').classList.remove('open');$('dRml').classList
 function key(e){const t=e.target,inField=t&&t.closest&&t.closest('#rm,#dRml')&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA');
  if(document.querySelector('#dHelp.open')){if(e.key==='Escape')$('dHelp').classList.remove('open');return}
  if(e.key==='F1'){e.preventDefault();A.help('r');return}
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();A.save();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.shiftKey?A.saveAs():A.save();return}
  if(e.key==='Escape'){e.preventDefault();if($('dRml').classList.contains('open'))$('dRml').classList.remove('open');else if(op){cancelOp()}else if(tapeRes){tapeRes=null;status();drawOver()}else if(tool!=='sel')setTool('sel');else if(selId!=null){selId=null;refresh(true)}return}
  if(inField)return;
  if(e.ctrlKey||e.metaKey){const k=e.key.toLowerCase();if(/^[a-z]$/.test(k)&&!'zysd'.includes(k)&&!e.altKey){e.preventDefault();if(k==='r'||k==='k'){setTool(k==='r'?'rect':'circ');return}status(k==='o'||k==='n'||k==='p'?'Öffnen, Neu und Drucken gehen im Zeichenprogramm – „Zurück“ oben rechts. Im 3D-Modus: „Drucken“ oben.':'Dieses Strg-Kürzel gibt es im 3D-Modus nicht – F1 zeigt die Tasten.');return}if(k==='z'){e.preventDefault();cancelOp();e.shiftKey?A.redo():A.undo();refresh()}else if(k==='y'){e.preventDefault();A.redo();refresh()}else if(k==='d'&&selId!=null){e.preventDefault();copySel()}

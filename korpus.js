@@ -227,7 +227,7 @@ const cv=()=>$('kpcv');
 /* Lage von links: Korpusse in der Reihe stehen nebeneinander, frei gesetzte (ox) liegen bei ox und schieben die Reihe nicht weiter */
 function rowW(k){return Math.max(0,...k.cabs.map((c,i)=>cabX(k,i)+c.b))}
 function cabX(k,i){if(k.cabs[i].ox!=null)return k.cabs[i].ox;let x=0;for(let j=0;j<i;j++)if(k.cabs[j].ox==null)x+=k.cabs[j].b;return x}
-function fitView(){const c=cv(),k=K(),W=rowW(k),H=Math.max(...k.cabs.map(c=>c.h+cz(k,c))),w=c.clientWidth,h=c.clientHeight,kh=(()=>{const q=document.querySelector('.kphint');return q&&q.offsetParent&&getComputedStyle(q).display!=='none'?q.offsetHeight:0})(),ml=Math.min(110,Math.max(w<420?44:72,w*0.16))+(k.cabs.some(c=>cz(k,c)>0)?24:0),/* Höhenmaße bei Sockel/Hängeschrank: zweite Maßkette */mb=Math.min(105,Math.max(h<330?44:72,h*0.16))+kh,mt=Math.max(Math.min(95,h*0.14),(document.querySelector('.kptools')?document.querySelector('.kptools').offsetHeight:0)+42+(k.cabs.some(c=>c.ox!=null)?24:0));view.s=Math.max(0.005,Math.min((w-2*ml)/W,(h-mb-mt)/H));view.ox=(w-W*view.s)/2;view.oy=h-mb-((h-mb-mt)-H*view.s)/2}
+function fitView(){const c=cv(),k=K(),W=rowW(k),H=Math.max(...k.cabs.map(c=>c.h+cz(k,c))),w=c.clientWidth,h=c.clientHeight,kh=(()=>{const q=document.querySelector('.kphint');return q&&q.offsetParent&&getComputedStyle(q).display!=='none'?q.offsetHeight:0})(),ml=Math.min(110,Math.max(w<420?44:72,w*0.16))+(k.cabs.some(c=>cz(k,c)>0)?24:0)+(k.ap?28:0),/* Höhenmaße bei Sockel/Hängeschrank: zweite Maßkette */mb=Math.min(105,Math.max(h<330?44:72,h*0.16))+kh,mt=Math.max(Math.min(95,h*0.14),(document.querySelector('.kptools')?document.querySelector('.kptools').offsetHeight:0)+42+(k.cabs.some(c=>c.ox!=null)?24:0));view.s=Math.max(0.005,Math.min((w-2*ml)/W,(h-mb-mt)/H));view.ox=(w-W*view.s)/2;view.oy=h-mb-((h-mb-mt)-H*view.s)/2}
 const sx=x=>view.ox+x*view.s,sy=z=>view.oy-z*view.s;
 function items(k){/* anklickbare Dinge: {type:'fb'|'eb'|'mw', ci, i, rect:[x,z,w,h] in mm (Zeile)} */const o=[];
  k.cabs.forEach((c,ci)=>{const X=cabX(k,ci),z0=cz(k,c);c.mw.forEach((x,i)=>o.push({type:'mw',ci,i,rect:[X+x,z0+k.t,k.t,c.h-2*k.t]}));
@@ -240,6 +240,7 @@ function draw(){const c=cv(),k=K();if(!c.clientWidth)return;const dpr=window.dev
  const T=(s,x,y,col='#9aa3ad',al='center',rot=0)=>{g.save();g.translate(x,y);g.rotate(rot);g.font='12.5px "IBM Plex Sans",system-ui,sans-serif';g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';g.fillText(s,0,0);g.restore()};
  const mc=mat(k.matK)[2],wood=css(mc),woodD=css(mc,0.78),t=k.t;
  for(const r of sockelRuns(k))R(r.xa,0,r.xb-r.xa,k.sh,'#3a3f46','#5a616b');
+ if(k.sockel)k.cabs.forEach((c,i)=>{if(!c.sa||c.ox!=null||c.zo>0)return;const w=Math.min(c.sa.w,c.b),h=Math.min(c.sa.h,k.sh-10);R(cabX(k,i)+c.b/2-w/2,0,w,h,'#16191d','#5a616b')});/* Ausklinkung */
  if(k.ap)for(const p of parts(k))if(p.mat==='Arbeitsplatte'){R(p.o[0],p.o[2]-p.T,p.W,p.T,'#8a7a63','#c9b48f');for(const o of p.outs||[])R(p.o[0]+o.x,p.o[2]-p.T,o.w,p.T,'#16191d',null)}
  k.cabs.forEach((c,ci)=>{const X=cabX(k,ci),act=ci===cur,z0=cz(k,c);
   R(X,z0,c.b,c.h,'#20242a',null);
@@ -271,7 +272,8 @@ function dims(g,k,T){const de=v=>String(Math.round(v*10)/10).replace('.',',');co
  k.cabs.forEach((c,i)=>{if(c.ox==null)return;const X=c.ox,z=cz(k,c),yb=sy(z)+22;dH(X,X+c.b,yb,de(c.b),sy(z)+4);if(X>0.5)dH(0,X,yb,de(X),null)});
  /* links: Abstand zum Boden (Sockel oder Hängehöhe) + Korpus, außen Gesamthöhe */
  const side=(c,xe,sg)=>{const z=cz(k,c),xa=xe+sg*26,xb=xe+sg*54;if(z>0)dV(0,z,xa,de(z),xe+sg*4,sg);dV(z,z+c.h,xa,de(c.h),xe+sg*4,sg);if(z>0||Hm>z+c.h+1e-6)dV(0,sg<0?Hm:z+c.h,xb,de(sg<0?Hm:z+c.h),xa+sg*4,sg)};
- const c0=k.cabs[0],cl=k.cabs[k.cabs.length-1];side(c0,sx(0),-1);if(k.cabs.length>1&&(Math.abs(cl.h-c0.h)>1e-6||Math.abs(cz(k,cl)-cz(k,c0))>1e-6))side(cl,sx(W),1);
+ const c0=k.cabs[0],cl=k.cabs[k.cabs.length-1];side(c0,sx(0),-1);
+ if(k.ap){const ap=parts(k).find(q=>q.mat==='Arbeitsplatte');if(ap&&ap.o[0]<1){const xe=sx(0);dV(0,ap.o[2],xe-82,'AH '+de(ap.o[2]),xe-58,-1)}}/* Arbeitshöhe mit Platte */if(k.cabs.length>1&&(Math.abs(cl.h-c0.h)>1e-6||Math.abs(cz(k,cl)-cz(k,c0))>1e-6))side(cl,sx(W),1);
  k.cabs.forEach((c,ci)=>{const X=cabX(k,ci);if(ci>0&&(ci<k.cabs.length-1||c.ox!=null)&&(Math.abs(c.h-c0.h)>1e-6||Math.abs(cz(k,c)-cz(k,c0))>1e-6))T('Höhe '+de(c.h)+(c.zo>0?' · '+de(c.zo)+' über Boden':''),sx(X+c.b/2),sy(top(c))-(c.ox!=null?40:32),col)});
  /* innen: lichte Breite und lichte Höhen je Fach, Stangenhöhe, Frontmaße der Schubkästen */
  g.strokeStyle='rgba(90,209,232,.75)';let X=0;
@@ -304,7 +306,7 @@ const TYPEN=[['Unterschrank 720 hoch, 560 tief',{h:720,d:560,zo:0}],['Hochschran
  ['Kleiderschrank 2200 hoch, 600 tief, mit Stange',{h:2200,d:600,zo:0,b:1000,front:'2'},(c,k)=>{c.mw=[];c.nm=0;c.fb=[{x:c.b/2,y:1850}];c.eb=[];c.ks=[{x:c.b/2,y:1780}]}],['Oberschrank mit Klappe nach oben, 400 hoch, 350 tief, 1450 über Boden',{h:400,d:350,zo:1450,front:'k'}],['Eckschrank (Blindecke) 1000 breit, Blende links',{b:1000,h:720,d:560,zo:0,front:'bl'}]];
 const F_ROW=[['t','Plattenstärke',5,60],['rw','Rückwandstärke',3,25],['fuge','Fuge der Fronten',0,20]];
 const F_CAB=[['b','Breite'],['h','Höhe'],['d','Tiefe']];
-function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr"><label for="${id}">${lab}</label><input id="${id}" type="text" inputmode="decimal" value="${de(val)}" ${x}></div>`,
+function form(){const k=K(),c=k.cabs[cur];if(c.hh!=null||c.sa)openSec.add('sond');const inp=(id,lab,val,x='')=>`<div class="pr"><label for="${id}">${lab}</label><input id="${id}" type="text" inputmode="decimal" value="${de(val)}" ${x}></div>`,
  chk=(id,lab,on)=>`<label class="kpchk"><input type="checkbox" id="${id}" ${on?'checked':''}> ${lab}</label>`;
  const sel=(id,lab,val,opts)=>`<div class="pr"><label for="${id}">${lab}</label><select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${val===v?'selected':''}>${l}</option>`).join('')}</select></div>`,
  note=t=>`<p class="muted kpnote">${t}</p>`,
@@ -317,12 +319,13 @@ function form(){const k=K(),c=k.cabs[cur],inp=(id,lab,val,x='')=>`<div class="pr
   ${sel('kc_front','Front',c.front,[['n','Offen (keine Front)'],['l','1 Tür, Band links'],['r','1 Tür, Band rechts'],['2','2 Türen'],['s','Schubkästen (Blum TANDEM)'],['ml','Schubkasten oben + Tür links'],['mr','Schubkasten oben + Tür rechts'],['m2','Schubkasten oben + 2 Türen'],['f','Eine Tür je Fach'],['k','Klappe nach oben (Hettich Lift 90°)'],['bl','Eckschrank: Blende links, Tür rechts'],['br','Eckschrank: Blende rechts, Tür links']])}${c.front==='bl'||c.front==='br'?inp('kc_bw','Blendenbreite mm',c.bw)+note('Die Blende bleibt fest stehen – der Nachbarschrank stößt im rechten Winkel davor. Blendenbreite = Tiefe des Nachbarschranks + Front + etwas Luft für Griff und Tür.'):''}
   ${c.front[0]==='m'?inp('kc_sfh','Höhe Schubkastenfront',c.sfh):''}${c.front==='s'?inp('kc_sn','Schubkästen',c.sn)+tandemInfo(c,k):''}
   ${c.front==='f'?fronts(c,k).map((f,i)=>sel('kc_fs'+i,'Tür '+(i+1)+' Band',f.side,[['l','links'],['r','rechts']])).join(''):''}
-  ${c.front!=='k'?inp('kc_hh','Dachschräge: Höhe hinten mm',c.hh!=null?c.hh:c.h)+(c.hh!=null?note('Gleich der Höhe = gerade. Seiten werden schräg geschnitten, der Deckel liegt schräg. Deckel-Vorder- und Hinterkante ggf. anfasen. Böden oben werden hinten gekürzt.'):''):''}
   ${inp('kc_zo','Unterkante über Boden mm',c.zo)}${note('0 = steht auf dem Boden bzw. Sockel. Für Hängeschränke die Höhe eintragen.')}
   ${sel('kc_lage','Lage',c.ox!=null?'frei':'reihe',[['reihe','In der Reihe'],['frei','Frei (z. B. über Unterschrank)']])}${c.ox!=null?inp('kc_ox','Abstand von links mm',c.ox):''}
   ${k.ap&&!(c.zo>0)&&c.h+cz(k,c)<=1000?sel('kc_aus','Ausschnitt Arbeitsplatte',c.aus?c.aus.typ:'',[['','keiner'],['s','Spüle'],['k','Kochfeld']])+(c.aus?inp('kc_ausw','Ausschnitt Breite mm',c.aus.w)+inp('kc_ausd','Ausschnitt Tiefe mm',c.aus.d)+note('Maße aus der Einbauanleitung von Spüle bzw. Kochfeld übernehmen. Der Ausschnitt sitzt mittig über dem Korpus.'):''):''}
-  ${k.sockel&&!(c.zo>0)&&c.ox==null?inp('kc_saw','Ausklinkung Sockel mm',c.sa?c.sa.w:0)+(c.sa?inp('kc_sah','Ausklinkung Höhe mm',c.sa.h):note('Breite der Aussparung unten in der Sockelblende, z. B. für Rohre. 0 = keine.')):''}
   <button class="btn kpdel" id="kc_del" ${k.cabs.length<2?'disabled':''}>Diesen Korpus löschen</button>`)}
+ ${sec('sond','Sonderformen',[c.hh!=null?'Dachschräge':'',c.sa?'Ausklinkung':''].filter(Boolean).join(' · ')||'keine',`
+  ${c.front!=='k'?inp('kc_hh','Dachschräge: Höhe hinten mm',c.hh!=null?c.hh:c.h)+(c.hh!=null?note('Gleich der Höhe = gerade. Seiten werden schräg geschnitten, der Deckel liegt schräg. Deckel-Vorder- und Hinterkante ggf. anfasen. Böden oben werden hinten gekürzt.'):''):''}
+  ${k.sockel&&!(c.zo>0)&&c.ox==null?inp('kc_saw','Ausklinkung Sockel mm',c.sa?c.sa.w:0)+(c.sa?inp('kc_sah','Ausklinkung Höhe mm',c.sa.h):note('Breite der Aussparung unten in der Sockelblende, z. B. für Rohre. 0 = keine.')):''}`)}
  ${c.front==='s'?'':sec('in','Innenaufteilung',`${c.mw.length} Wände · ${c.fb.length+c.eb.length} Böden${c.ks.length?' · Stange':''}`,`
   ${inp('kc_nm','Mittelwände',c.nm)}${inp('kc_nf','Feste Böden je Fach',c.nf)}${inp('kc_ne','Einlegeböden je Fach',c.ne)}
   <button class="btn" id="kc_spread" style="width:100%">Gleichmäßig verteilen</button>${note('Einzelne Böden, Wände und Stangen setzt und verschiebst du direkt in der Zeichnung.')}`)}
@@ -452,7 +455,7 @@ function open(){A.cancel();K();$('kp').classList.add('open');if(!bound){bound=tr
   for(const[f,min,max]of[['plL',500,6000],['plB',300,3000],['kerf',0,10],['rand',0,50]]){const el=$('kn_'+f);el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()});el.addEventListener('change',()=>{const v=pnum(el.value);if(v!=null)A.commit(()=>{K()[f]=clampN(v,min,max)});openNest();$('kpnNote').textContent=v==null?`„${el.value}“ ist keine Zahl.`:v<min||v>max?`Erlaubt sind ${de(min)} bis ${de(max)} – auf ${de(clampN(v,min,max))} gesetzt.`:''})}
   $('kpfront').addEventListener('change',e=>{showFront=e.target.checked;refresh(true)});
   $('kpexp').addEventListener('change',e=>{explode=e.target.checked;refresh(true)});
-  $('dKpl').addEventListener('click',async e=>{const b=e.target.closest('[data-kpsvg],[data-kpl]');if(!b)return;
+  $('dKpl').addEventListener('click',async e=>{const j=e.target.closest('[data-kpjump]');if(j){const t=$(j.dataset.kpjump);if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'});return}const b=e.target.closest('[data-kpsvg],[data-kpl]');if(!b)return;
    if(b.dataset.kpsvg!=null){const r=list(K())[+b.dataset.kpsvg],svg=window.__cad.buildSVG(partEnts(r.p,r.n));const n=await A.saveBlob(`${r.p.name.replace(/[^A-Za-z0-9äöüÄÖÜß]+/g,'-')}-${de(r.p.W)}x${de(r.p.H)}.svg`,svg,'image/svg+xml','SVG für Shaper Origin');if(n)msg('Gespeichert: '+n);return}
    const a=b.dataset.kpl;if(a==='print')printList();else if(a==='csv')await A.saveBlob(A.baseName()+'-Stueckliste.csv',csv(';'),'text/csv','Stückliste');else if(a==='cut')await A.saveBlob(A.baseName()+'-CutList.csv',csv(',',true),'text/csv','CutList Optimizer');else if(a==='draw'){$('dKpl').classList.remove('open');toDrawing()}})}
  pick=null;setMode('sel');refresh()}
@@ -461,10 +464,10 @@ function key(e){const t=e.target,inField=t&&(t.tagName==='INPUT'||t.tagName==='S
  if(document.querySelector('#dHelp.open')){if(e.key==='Escape')$('dHelp').classList.remove('open');return}
  if(e.key==='F1'){e.preventDefault();A.help('k');return}
  if(e.key==='Escape'){e.preventDefault();if($('dKpn').classList.contains('open'))$('dKpn').classList.remove('open');else if($('dKpl').classList.contains('open'))$('dKpl').classList.remove('open');else if(mode!=='sel')setMode('sel');else if(pick){pick=null;refresh(true)}return}
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();A.save();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.shiftKey?A.saveAs():A.save();return}
  if((e.ctrlKey||e.metaKey)&&!inField){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?A.redo():A.undo();refresh()}else if(k==='y'){e.preventDefault();A.redo();refresh()}
   /* andere Strg-Buchstaben nicht an den Browser geben (Strg+R lädt sonst die Seite neu) */else if(/^[a-z]$/.test(k)&&!e.altKey){e.preventDefault();msg(k==='p'?'Drucken: Stückliste oder Zuschnittplan öffnen und dort „Drucken“.':'Dieses Strg-Kürzel gibt es im Korpusplaner nicht – F1 zeigt die Bedienung.')}return}
  if((e.key==='Delete'||e.key==='Backspace')&&!inField&&pick){e.preventDefault();removePick()}}
-return{sheetEnts,nestOf,nestHTMLOf,matName,mat,openAll:()=>{['cab','in','mat','verb','besch','sock','ap'].forEach(x=>openSec.add(x));refresh()},clean,select:i=>{cur=i;pick=null;refresh()},fronts,nest,MATS,open,close,isOpen,key,parts,list,partEnts,model3,get state(){return K()},refresh,get view(){return view},hitAt,csv,DEF}})();
+return{sheetEnts,nestOf,nestHTMLOf,matName,mat,openAll:()=>{['cab','sond','in','mat','verb','besch','sock','ap'].forEach(x=>openSec.add(x));refresh()},clean,select:i=>{cur=i;pick=null;refresh()},fronts,nest,MATS,open,close,isOpen,key,parts,list,partEnts,model3,get state(){return K()},refresh,get view(){return view},hitAt,csv,DEF}})();
 /* wiederhergestellte Planung aus dem Browserspeicher prüfen */
 {const s=window.__cad.S;if(s.korpus)s.korpus=window.KORPUS.clean(s.korpus)||undefined}
